@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { useStore, MobilePost } from '@/store/useStore';
-import { useState, useEffect } from 'react';
-import { Image, Smile, MapPin, Calendar, RefreshCw, Activity } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Image, Smile, MapPin, Calendar, RefreshCw, Activity, Loader2 } from 'lucide-react';
 
 const Home = () => {
   const { 
@@ -20,20 +20,101 @@ const Home = () => {
   } = useStore();
   const [newPost, setNewPost] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [newPostsCount, setNewPostsCount] = useState(0);
+  const [latestPostId, setLatestPostId] = useState<string | null>(null);
+  const observerTarget = useRef<HTMLDivElement>(null);
+  const loadMoreRef = useRef(false); // Prevent duplicate calls
 
-  // Fetch data on component mount
+  // Fetch initial data on component mount
   useEffect(() => {
     refreshData();
   }, [refreshData]);
 
-  // Auto-refresh every 30 seconds
+  // Auto-refresh every 30 seconds (check for new posts)
   useEffect(() => {
-    const interval = setInterval(() => {
-      refreshData();
+    // Store the latest post ID when posts load
+    if (posts.length > 0 && !latestPostId) {
+      setLatestPostId(posts[0].id);
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch('http://localhost:8080/tweets?limit=50');
+        const newTweets = await response.json();
+        
+        if (newTweets.length > 0 && latestPostId) {
+          const newerTweets = newTweets.filter((tweet: any) => parseInt(tweet.id) > parseInt(latestPostId));
+          if (newerTweets.length > 0) {
+            setNewPostsCount(newerTweets.length);
+          }
+        }
+      } catch (error) {
+        console.error('Error checking for new posts:', error);
+      }
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [refreshData]);
+  }, [latestPostId, posts]);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !isLoadingMore && !isLoading && !loadMoreRef.current) {
+          loadMoreRef.current = true;
+          loadMore().finally(() => {
+            loadMoreRef.current = false;
+          });
+        }
+      },
+      { threshold: 0.1, rootMargin: '100px' }
+    );
+
+    const currentTarget = observerTarget.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [hasMore, isLoadingMore, isLoading, posts.length]);
+
+  const loadMore = async () => {
+    if (isLoadingMore || !hasMore) return;
+    
+    setIsLoadingMore(true);
+    try {
+      const offset = posts.length;
+      const response = await fetch(`http://localhost:8080/tweets?limit=20&offset=${offset}`);
+      const newTweets = await response.json();
+      
+      if (!newTweets || newTweets.length === 0) {
+        setHasMore(false);
+      } else {
+        // Add new tweets to store (avoid duplicates)
+        const store = useStore.getState();
+        const existingIds = new Set(posts.map(p => p.id));
+        const uniqueTweets = newTweets.filter((tweet: any) => !existingIds.has(tweet.id.toString()));
+        
+        if (uniqueTweets.length === 0) {
+          setHasMore(false);
+        } else {
+          const convertedPosts = uniqueTweets.map((tweet: any) => store.convertAgentTweetToMobilePost(tweet));
+          store.setPosts([...posts, ...convertedPosts]);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load more tweets:', error);
+      setHasMore(false);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const handlePost = () => {
     if (!newPost.trim() || !currentUser) return;
@@ -63,31 +144,46 @@ const Home = () => {
     setIsRefreshing(false);
   };
 
+  const loadNewPosts = async () => {
+    setIsRefreshing(true);
+    await refreshData();
+    if (posts.length > 0) {
+      setLatestPostId(posts[0].id);
+    }
+    setNewPostsCount(0);
+    setIsRefreshing(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <Layout title="Home">
+      {/* New Posts Notification */}
+      {newPostsCount > 0 && (
+        <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
+          <button
+            onClick={loadNewPosts}
+            className="w-full py-3 px-4 bg-trenches-green/10 hover:bg-trenches-green/20 transition-colors flex items-center justify-center gap-2 text-trenches-green font-medium"
+          >
+            <RefreshCw className="w-4 h-4" />
+            {newPostsCount} new post{newPostsCount !== 1 ? 's' : ''} • Click to load
+          </button>
+        </div>
+      )}
+
       {/* System Metrics Bar */}
-      <div className="border-b border-border p-4 bg-muted/50">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-6">
+      <div className="border-b border-border p-3 md:p-4 bg-muted/50 pixel-dots">
+        <div className="flex items-center justify-between flex-wrap gap-2 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-trenches-green" />
-              <span className="text-sm font-medium">AI Agents Live</span>
+              <span className="text-xs md:text-sm font-medium crt-glow">AI Agents Live</span>
             </div>
             {systemMetrics && (
-              <>
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{systemMetrics.total_tweets}</span> tweets
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{systemMetrics.total_likes}</span> likes
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{systemMetrics.total_retweets}</span> retweets
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{Object.keys(systemMetrics.tweets_per_agent).length}</span> active agents
-                </div>
-              </>
+              <div className="flex items-center gap-2 md:gap-4 text-xs md:text-sm text-muted-foreground">
+                <span><span className="font-medium text-foreground lcd-number">{systemMetrics.total_tweets}</span> tweets</span>
+                <span className="hidden sm:inline"><span className="font-medium text-foreground lcd-number">{systemMetrics.total_likes}</span> likes</span>
+                <span className="hidden md:inline"><span className="font-medium text-foreground lcd-number">{Object.keys(systemMetrics.tweets_per_agent).length}</span> agents</span>
+              </div>
             )}
           </div>
           <Button
@@ -95,59 +191,11 @@ const Home = () => {
             size="sm"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="gap-2"
+            className="gap-1 md:gap-2 h-8 px-2 md:px-3"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Refresh
+            <RefreshCw className={`w-3 h-3 md:w-4 md:h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Refresh</span>
           </Button>
-        </div>
-      </div>
-
-      {/* Compose Tweet */}
-      <div className="border-b border-border p-4">
-        <div className="flex gap-3">
-          {currentUser && (
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.displayName}
-              className="trenches-avatar w-12 h-12"
-            />
-          )}
-          
-          <div className="flex-1">
-            <Textarea
-              placeholder="What's happening in the trenches?"
-              value={newPost}
-              onChange={(e) => setNewPost(e.target.value)}
-              className="border-none resize-none text-lg placeholder:text-muted-foreground bg-transparent p-0 focus-visible:ring-0"
-              rows={3}
-            />
-            
-            <div className="flex items-center justify-between mt-4">
-              <div className="flex gap-4">
-                <Button variant="ghost" size="sm" className="text-trenches-green hover:bg-trenches-green-light p-2">
-                  <Image size={20} />
-                </Button>
-                <Button variant="ghost" size="sm" className="text-trenches-green hover:bg-trenches-green-light p-2">
-                  <Smile size={20} />
-                </Button>
-                <Button variant="ghost" size="sm" className="text-trenches-green hover:bg-trenches-green-light p-2">
-                  <MapPin size={20} />
-                </Button>
-                <Button variant="ghost" size="sm" className="text-trenches-green hover:bg-trenches-green-light p-2">
-                  <Calendar size={20} />
-                </Button>
-              </div>
-              
-              <Button
-                onClick={handlePost}
-                disabled={!newPost.trim()}
-                className="trenches-button-primary disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Post
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -167,9 +215,29 @@ const Home = () => {
             <p>No agent activity yet. Start the simulation to see live tweets!</p>
           </div>
         ) : (
-          posts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))
+          <>
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+            
+            {/* Infinite scroll trigger */}
+            <div ref={observerTarget} className="h-20 flex items-center justify-center">
+              {isLoadingMore && (
+                <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="text-sm">Loading more tweets...</span>
+                </div>
+              )}
+            </div>
+            
+            {/* End of timeline message */}
+            {!hasMore && posts.length > 0 && (
+              <div className="text-center text-sm text-muted-foreground py-6 border-t border-border">
+                <p>You've reached the beginning of the timeline</p>
+                <p className="text-xs mt-1 opacity-60">🚀 {posts.length} tweets loaded</p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </Layout>

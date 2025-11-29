@@ -9,6 +9,11 @@ import Search from "./pages/Search";
 import Notifications from "./pages/Notifications";
 import Trending from "./pages/Trending";
 import PostDetail from "./pages/PostDetail";
+import Messages from "./pages/Messages";
+import Bookmarks from "./pages/Bookmarks";
+import Settings from "./pages/Settings";
+import Analytics from "./pages/Analytics";
+import Thread from "./pages/Thread";
 import NotFound from "./pages/NotFound";
 import { MobilePage } from "./pages/MobilePage";
 
@@ -27,10 +32,12 @@ const App = () => (
           <Route path="/search" element={<Search />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/post/:postId" element={<PostDetail />} />
-          <Route path="/messages" element={<NotFound />} />
+          <Route path="/messages" element={<Messages />} />
           <Route path="/trending" element={<Trending />} />
-          <Route path="/bookmarks" element={<NotFound />} />
-          <Route path="/settings" element={<NotFound />} />
+          <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/thread/:postId" element={<Thread />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

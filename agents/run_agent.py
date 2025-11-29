@@ -81,9 +81,7 @@ async def main():
     logger.info("CoinMarketCap API key found.")
 
 
-    if not os.getenv('REDDIT_CLIENT_ID') or not os.getenv('REDDIT_CLIENT_SECRET'):
-        logger.error("Reddit API credentials not found in environment.")
-        return
+ 
 
     config_dir = Path(os.getenv('CONFIG_DIR', 'config'))
 

@@ -12,6 +12,9 @@ RUN go mod download
 # Copy the rest of your code
 COPY . .
 
+# Tidy up dependencies to ensure go.sum is correct
+RUN go mod tidy
+
 # Build the Go app (produces 'app' binary)
 RUN go build -o app 
 

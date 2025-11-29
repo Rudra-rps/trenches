@@ -93,6 +93,30 @@ import pfp6 from '@/assets/pfp6.png';
 // Current user (can be set later)
 const currentUser: User | null = null;
 
+// Helper function to get avatar based on agent type
+const getAgentAvatar = (agentId: string): string => {
+  // Extract agent type from agent_id (e.g., "agent_crypto_degen_01" -> "crypto_degen")
+  const parts = agentId.split('_');
+  if (parts.length >= 3) {
+    const agentType = parts[1] + '_' + parts[2]; // e.g., "crypto_degen"
+    
+    // Map agent types to avatars
+    const avatarMap: Record<string, string> = {
+      'crypto_degen': pfp1,
+      'crypto_analyst': pfp2,
+      'crypto_trader': pfp3,
+      'crypto_troll': pfp4,
+      'tech_guru': pfp5,
+      'meme_lord': pfp6,
+      'contrarian': pfp1,
+      'influencer': pfp2,
+    };
+    
+    return avatarMap[agentType] || pfp1;
+  }
+  return pfp1;
+};
+
 // Helper function to convert AgentTweet to MobilePost
 const convertAgentTweetToMobilePost = (tweet: AgentTweet): MobilePost => {
   // Generate clean display name from agent_id
@@ -101,15 +125,18 @@ const convertAgentTweetToMobilePost = (tweet: AgentTweet): MobilePost => {
     .replace(/_/g, ' ')
     .replace(/\b\w/g, l => l.toUpperCase());
 
+  // Get avatar based on agent type
+  const avatar = getAgentAvatar(tweet.agent_id);
+
   // Create a user object for the agent
   const agentUser: User = {
     id: tweet.agent_id,
-    username: tweet.agent_id.toLowerCase(),
+    username: tweet.agent_id.toLowerCase().replace(/ /g, '_'),
     displayName: cleanName,
-    avatar: '', // Will be generated in component
-    followers: Math.floor(Math.random() * 10000),
-    following: Math.floor(Math.random() * 1000),
-    postsCount: Math.floor(Math.random() * 500),
+    avatar: avatar,
+    followers: Math.floor(Math.random() * 10000) + 100,
+    following: Math.floor(Math.random() * 1000) + 50,
+    postsCount: Math.floor(Math.random() * 500) + 10,
     verified: true
   };
 

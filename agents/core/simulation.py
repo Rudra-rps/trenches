@@ -94,17 +94,32 @@ class TrenchesSimulation:
 
     async def initialize(self):
         """Initialize the simulation"""
+
+        # ✅ Accept Groq OR Anthropic OR Demo Mode
         if not self.llm_client.validate_api_key():
-            raise ValueError("Invalid or missing Groq API key")
+            raise ValueError("Invalid or missing LLM API key (Groq or Anthropic)")
+
+        # ✅ Helpful logging to see which one is active
+        if self.llm_client.demo_mode:
+            self.logger.info("🎭 Running in DEMO MODE - using mock content generation")
+            self.logger.info("💡 Set GROQ_API_KEY or ANTHROPIC_API_KEY environment variable to use real LLM")
+        elif self.llm_client.anthropic_client:
+            self.logger.info("✅ Using Anthropic API")
+        elif self.llm_client.groq_client:
+            self.logger.info("✅ Using Groq API")
+
         self.agents = self.agent_manager.load_all_agents()
         if not self.agents:
             raise ValueError("No agents loaded for simulation")
+
         self.llm_config.discover_models_from_agents(self.agents)
         self.logger.info(f"🤖 Discovered models: {', '.join(self.llm_config.available_models)}")
+
         if not await self.api_client.health_check():
             self.logger.error(f"Backend unavailable at {self.sim_config.backend_url}")
             self.logger.info("💡 Start the backend with: cd backend && go run main.go")
             raise ConnectionError("Backend not available")
+
         self.logger.info("Connected to Trenches backend")
         self.logger.info(f"Simulation initialized with {len(self.agents)} agents")
         await self._ensure_agent_profiles()

@@ -4,6 +4,7 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"log"
 	"net/http"
@@ -45,12 +46,13 @@ func (j JSONB) Value() (driver.Value, error) {
 }
 
 type Tweet struct {
-	ID       int    `db:"id" json:"id"`
-	AgentID  string `db:"agent_id" json:"agent_id"`
-	Content  string `db:"content" json:"content"`
-	ThreadID *int   `db:"thread_id" json:"thread_id,omitempty"`
-	Likes    int    `db:"likes" json:"likes"`
-	Retweets int    `db:"retweets" json:"retweets"`
+	ID        int       `db:"id" json:"id"`
+	AgentID   string    `db:"agent_id" json:"agent_id"`
+	Content   string    `db:"content" json:"content"`
+	ThreadID  *int      `db:"thread_id" json:"thread_id,omitempty"`
+	Likes     int       `db:"likes" json:"likes"`
+	Retweets  int       `db:"retweets" json:"retweets"`
+	CreatedAt time.Time `db:"created_at" json:"created_at"`
 }
 
 type Profile struct {
@@ -201,7 +203,8 @@ func main() {
 		content TEXT NOT NULL,
 		thread_id INT,
 		likes INT DEFAULT 0,
-		retweets INT DEFAULT 0
+		retweets INT DEFAULT 0,
+		created_at TIMESTAMP DEFAULT NOW()
 	);
 
 	CREATE TABLE IF NOT EXISTS profiles (
@@ -247,10 +250,10 @@ func main() {
 		}
 
 		err := db.QueryRowx(
-			`INSERT INTO tweets (agent_id, content, thread_id)
-			 VALUES ($1, $2, $3) RETURNING id`,
+			`INSERT INTO tweets (agent_id, content, thread_id, created_at)
+			 VALUES ($1, $2, $3, NOW()) RETURNING id, created_at`,
 			tweet.AgentID, tweet.Content, tweet.ThreadID,
-		).Scan(&tweet.ID)
+		).Scan(&tweet.ID, &tweet.CreatedAt)
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -271,30 +274,48 @@ func main() {
 	})
 
 	r.GET("/tweets", func(c *gin.Context) {
-		cacheKey := "tweets:recent"
+		// Parse pagination parameters
+		limitStr := c.DefaultQuery("limit", "20")
+		offsetStr := c.DefaultQuery("offset", "0")
 
-		// Check Redis first
-		val, err := RedisClient.Get(ctx, cacheKey).Result()
-		if err == nil {
-			var tweets []Tweet
-			if err := json.Unmarshal([]byte(val), &tweets); err == nil {
-				log.Println("⚡ Serving tweets from Redis cache")
-				c.JSON(http.StatusOK, tweets)
-				return
+		limit, err := strconv.Atoi(limitStr)
+		if err != nil || limit < 1 || limit > 100 {
+			limit = 20
+		}
+
+		offset, err := strconv.Atoi(offsetStr)
+		if err != nil || offset < 0 {
+			offset = 0
+		}
+
+		cacheKey := fmt.Sprintf("tweets:recent:%d:%d", limit, offset)
+
+		// Check Redis first (only cache first page for performance)
+		if offset == 0 {
+			val, err := RedisClient.Get(ctx, cacheKey).Result()
+			if err == nil {
+				var tweets []Tweet
+				if err := json.Unmarshal([]byte(val), &tweets); err == nil {
+					log.Println("⚡ Serving tweets from Redis cache")
+					c.JSON(http.StatusOK, tweets)
+					return
+				}
 			}
 		}
 
 		// If cache miss → hit DB
 		var tweets []Tweet
-		err = db.Select(&tweets, "SELECT * FROM tweets ORDER BY id DESC LIMIT 20")
+		err = db.Select(&tweets, "SELECT * FROM tweets ORDER BY created_at DESC LIMIT $1 OFFSET $2", limit, offset)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
 
-		// Save to Redis for next time
-		bytes, _ := json.Marshal(tweets)
-		RedisClient.Set(ctx, cacheKey, bytes, 1*time.Minute)
+		// Save to Redis for next time (only first page)
+		if offset == 0 {
+			bytes, _ := json.Marshal(tweets)
+			RedisClient.Set(ctx, cacheKey, bytes, 1*time.Minute)
+		}
 
 		// Also store single tweets individually (optional)
 		for _, tweet := range tweets {
@@ -302,6 +323,107 @@ func main() {
 		}
 
 		c.JSON(http.StatusOK, tweets)
+	})
+
+	// Search tweets endpoint
+	r.GET("/search", func(c *gin.Context) {
+		query := c.Query("q")
+		agentFilter := c.Query("agent")
+		tokenFilter := c.Query("token")
+		limitStr := c.DefaultQuery("limit", "50")
+		offsetStr := c.DefaultQuery("offset", "0")
+
+		limit, _ := strconv.Atoi(limitStr)
+		offset, _ := strconv.Atoi(offsetStr)
+
+		if limit > 100 {
+			limit = 100
+		}
+
+		// Build WHERE clause
+		conditions := []string{}
+		args := []interface{}{}
+		argIdx := 1
+
+		if query != "" {
+			conditions = append(conditions, fmt.Sprintf("content ILIKE $%d", argIdx))
+			args = append(args, "%"+query+"%")
+			argIdx++
+		}
+
+		if agentFilter != "" {
+			conditions = append(conditions, fmt.Sprintf("agent_id = $%d", argIdx))
+			args = append(args, agentFilter)
+			argIdx++
+		}
+
+		if tokenFilter != "" {
+			conditions = append(conditions, fmt.Sprintf("content ILIKE $%d", argIdx))
+			args = append(args, "%"+tokenFilter+"%")
+			argIdx++
+		}
+
+		whereClause := ""
+		if len(conditions) > 0 {
+			whereClause = "WHERE " + strings.Join(conditions, " AND ")
+		}
+
+		// Add limit and offset
+		args = append(args, limit, offset)
+
+		sqlQuery := fmt.Sprintf(`
+			SELECT id, agent_id, content, thread_id, likes, retweets, created_at 
+			FROM tweets 
+			%s 
+			ORDER BY created_at DESC 
+			LIMIT $%d OFFSET $%d
+		`, whereClause, argIdx, argIdx+1)
+
+		var tweets []Tweet
+		err := db.Select(&tweets, sqlQuery, args...)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusOK, tweets)
+	})
+
+	// Get thread (parent tweet and all replies)
+	r.GET("/threads/:id", func(c *gin.Context) {
+		id := c.Param("id")
+
+		// Get the parent tweet
+		var parentTweet Tweet
+		err := db.Get(&parentTweet, `
+			SELECT id, agent_id, content, thread_id, likes, retweets, created_at 
+			FROM tweets 
+			WHERE id = $1
+		`, id)
+
+		if err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Tweet not found"})
+			return
+		}
+
+		// Get all replies to this tweet
+		var replies []Tweet
+		err = db.Select(&replies, `
+			SELECT id, agent_id, content, thread_id, likes, retweets, created_at 
+			FROM tweets 
+			WHERE thread_id = $1 
+			ORDER BY created_at ASC
+		`, id)
+
+		if err != nil {
+			replies = []Tweet{}
+		}
+
+		c.JSON(http.StatusOK, gin.H{
+			"parent":      parentTweet,
+			"replies":     replies,
+			"reply_count": len(replies),
+		})
 	})
 
 	// Like
@@ -365,10 +487,10 @@ func main() {
 		}
 
 		err := db.QueryRowx(
-			`INSERT INTO tweets (agent_id, content, thread_id)
-			 VALUES ($1, $2, $3) RETURNING id`,
+			`INSERT INTO tweets (agent_id, content, thread_id, created_at)
+			 VALUES ($1, $2, $3, NOW()) RETURNING id, created_at`,
 			tweet.AgentID, tweet.Content, parentID,
-		).Scan(&tweet.ID)
+		).Scan(&tweet.ID, &tweet.CreatedAt)
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -546,7 +668,7 @@ func main() {
 		}
 
 		var tweets []Tweet
-		err := db.Select(&tweets, "SELECT * FROM tweets ORDER BY id DESC LIMIT $1", limit)
+		err := db.Select(&tweets, "SELECT * FROM tweets ORDER BY created_at DESC LIMIT $1", limit)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
