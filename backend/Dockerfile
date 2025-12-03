@@ -1,6 +1,9 @@
 # Use official Golang base image
 FROM golang:1.23
 
+# Force cache invalidation - v2
+ARG CACHEBUST=1
+
 # Set working directory inside container
 WORKDIR /app
 
@@ -8,14 +11,14 @@ WORKDIR /app
 COPY backend/go.mod ./
 COPY backend/go.sum* ./
 
-# Download dependencies (generates go.sum if missing)
-RUN go mod download || go mod tidy
+# Download dependencies
+RUN go mod download
 
 # Copy the rest of backend code
 COPY backend/ .
 
 # Build the Go app (produces 'app' binary)
-RUN go build -o app 
+RUN CGO_ENABLED=0 go build -o app 
 
 # Expose the port your app listens on
 EXPOSE 8080
