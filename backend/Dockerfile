@@ -1,13 +1,15 @@
 # Use official Golang base image
-FROM golang:1.24
+FROM golang:1.23
 
 # Set working directory inside container
 WORKDIR /app
 
-# Copy Go module files & download dependencies first (for build cache)
+# Copy Go module files
 COPY go.mod ./
-COPY go.sum ./
-RUN go mod download
+COPY go.sum* ./
+
+# Download dependencies (generates go.sum if missing)
+RUN go mod download || go mod tidy
 
 # Copy the rest of your code
 COPY . .
