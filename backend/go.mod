@@ -1,6 +1,6 @@
 module github.com/Rudra-rps/trenchcore
 
-go 1.24
+go 1.23
 
 require (
 	github.com/gin-contrib/cors v1.7.2
