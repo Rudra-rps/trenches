@@ -62,6 +62,14 @@ class LLMClient:
         """Determine which provider to use for the agent"""
         agent_llm = agent.get('llm', {})
         provider = agent_llm.get('provider', 'groq').lower()
+        model = agent_llm.get('model', self.config.default_model)
+        
+        # Auto-detect provider from model name
+        if 'claude' in model.lower():
+            provider = 'anthropic'
+        elif 'gpt' in model.lower():
+            # GPT models need OpenAI, fall back to anthropic or mock
+            provider = 'anthropic' if self.anthropic_client else 'groq'
         
         # Validate provider availability
         if provider == 'anthropic' and not self.anthropic_client:

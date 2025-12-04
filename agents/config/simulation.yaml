@@ -3,7 +3,7 @@
 
 # Basic simulation settings
 rounds: 3
-backend_url: "http://localhost:8080"
+backend_url: "https://trenches-production-7ce3.up.railway.app"
 backend_timeout: 30
 health_check_timeout: 10
 request_timeout: 15
