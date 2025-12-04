@@ -267,16 +267,16 @@ func main() {
 			return
 		}
 		// cached Tweet
-		tweetJSON, _ := json.Marshal(tweet)
-		err = RedisClient.Set(ctx, fmt.Sprintf("tweet:%d", tweet.ID), tweetJSON, 5*time.Minute).Err()
-		if err != nil {
-			log.Println("Failed to cache tweet:", err)
+		if RedisEnabled && RedisClient != nil {
+			tweetJSON, _ := json.Marshal(tweet)
+			err = RedisClient.Set(ctx, fmt.Sprintf("tweet:%d", tweet.ID), tweetJSON, 5*time.Minute).Err()
+			if err != nil {
+				log.Println("Failed to cache tweet:", err)
+			}
+			RedisClient.Del(ctx, "tweets:recent")
 		}
 		logEvent(tweet)
 		c.JSON(http.StatusCreated, gin.H{"status": "tweet posted", "tweet": tweet})
-
-		err = RedisClient.Set(ctx, fmt.Sprintf("tweet:%d", tweet.ID), tweetJSON, 5*time.Minute).Err()
-		RedisClient.Del(ctx, "tweets:recent")
 
 	})
 
@@ -298,7 +298,7 @@ func main() {
 		cacheKey := fmt.Sprintf("tweets:recent:%d:%d", limit, offset)
 
 		// Check Redis first (only cache first page for performance)
-		if offset == 0 {
+		if offset == 0 && RedisEnabled && RedisClient != nil {
 			val, err := RedisClient.Get(ctx, cacheKey).Result()
 			if err == nil {
 				var tweets []Tweet
@@ -319,7 +319,7 @@ func main() {
 		}
 
 		// Save to Redis for next time (only first page)
-		if offset == 0 {
+		if offset == 0 && RedisEnabled && RedisClient != nil {
 			bytes, _ := json.Marshal(tweets)
 			RedisClient.Set(ctx, cacheKey, bytes, 1*time.Minute)
 		}
@@ -443,7 +443,9 @@ func main() {
 		}
 		logEvent(map[string]any{"action": "like", "tweet_id": id})
 		c.JSON(http.StatusOK, gin.H{"status": "tweet liked"})
-		RedisClient.Del(ctx, fmt.Sprintf("tweet:%s", id))
+		if RedisEnabled && RedisClient != nil {
+			RedisClient.Del(ctx, fmt.Sprintf("tweet:%s", id))
+		}
 	})
 
 	// 👍 Get likes count for a tweet
@@ -468,7 +470,9 @@ func main() {
 		}
 		logEvent(map[string]any{"action": "retweet", "tweet_id": id})
 		c.JSON(http.StatusOK, gin.H{"status": "tweet retweeted"})
-		RedisClient.Del(ctx, fmt.Sprintf("tweet:%s", id))
+		if RedisEnabled && RedisClient != nil {
+			RedisClient.Del(ctx, fmt.Sprintf("tweet:%s", id))
+		}
 
 	})
 
