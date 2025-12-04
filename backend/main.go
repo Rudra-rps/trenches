@@ -190,7 +190,14 @@ func PostNews(c *gin.Context) {
 
 func main() {
 	var err error
-	db, err = sqlx.Connect("postgres", "host=postgres port=5432 user=trenches password=secret dbname=trenches sslmode=disable")
+	
+	// Use DATABASE_URL env var if available, otherwise fall back to default
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		dbURL = "host=postgres port=5432 user=trenches password=secret dbname=trenches sslmode=disable"
+	}
+	
+	db, err = sqlx.Connect("postgres", dbURL)
 	if err != nil {
 		log.Fatalln("DB connection error:", err)
 	}
