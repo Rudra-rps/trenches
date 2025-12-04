@@ -5,6 +5,7 @@ import { TopBar } from './TopBar';
 import { useStore } from '@/store/useStore';
 import { TrendingUp, Flame, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { API_BASE_URL } from '@/lib/api';
 
 interface TrendingToken {
   token: string;
@@ -29,7 +30,7 @@ export const Layout = ({ children, title, showSearch }: LayoutProps) => {
   useEffect(() => {
     const fetchTrending = async () => {
       try {
-        const response = await fetch('http://localhost:8080/tweets?limit=200');
+        const response = await fetch(`${API_BASE_URL}/tweets?limit=200`);
         const tweets = await response.json();
         
         const tokenCounts: Record<string, number> = {};

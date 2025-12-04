@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { useStore, MobilePost } from '@/store/useStore';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Image, Smile, MapPin, Calendar, RefreshCw, Activity, Loader2 } from 'lucide-react';
+import { API_BASE_URL } from '@/lib/api';
 
 const Home = () => {
   const { 
@@ -41,7 +42,7 @@ const Home = () => {
 
     const interval = setInterval(async () => {
       try {
-        const response = await fetch('http://localhost:8080/tweets?limit=50');
+        const response = await fetch(`${API_BASE_URL}/tweets?limit=50`);
         const newTweets = await response.json();
         
         if (newTweets.length > 0 && latestPostId) {
@@ -90,7 +91,7 @@ const Home = () => {
     setIsLoadingMore(true);
     try {
       const offset = posts.length;
-      const response = await fetch(`http://localhost:8080/tweets?limit=20&offset=${offset}`);
+      const response = await fetch(`${API_BASE_URL}/tweets?limit=20&offset=${offset}`);
       const newTweets = await response.json();
       
       if (!newTweets || newTweets.length === 0) {

@@ -243,8 +243,7 @@ func main() {
 		AllowCredentials: false,
 	}))
 
-
-		// Root endpoint
+	// Root endpoint
 	r.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "Trenches API Server", "status": "ok"})
 	})

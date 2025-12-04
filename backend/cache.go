@@ -22,10 +22,10 @@ var RedisEnabled = false
 func InitRedis() {
 	// Check for REDIS_URL environment variable first (Railway/production)
 	redisURL := os.Getenv("REDIS_URL")
-	
+
 	var opts *redis.Options
 	var err error
-	
+
 	if redisURL != "" {
 		opts, err = redis.ParseURL(redisURL)
 		if err != nil {
@@ -40,7 +40,7 @@ func InitRedis() {
 			DB:       0,
 		}
 	}
-	
+
 	RedisClient = redis.NewClient(opts)
 
 	// Test connection
@@ -50,7 +50,7 @@ func InitRedis() {
 		RedisClient = nil
 		return
 	}
-	
+
 	RedisEnabled = true
 	log.Println("✅ Connected to Redis")
 }
@@ -60,7 +60,7 @@ func CacheTweet(tweet Tweet) {
 	if !RedisEnabled || RedisClient == nil {
 		return
 	}
-	
+
 	data, err := json.Marshal(tweet)
 	if err != nil {
 		log.Printf("❌ Failed to marshal tweet: %v", err)
@@ -82,7 +82,7 @@ func GetCachedTweet(id string) (*Tweet, error) {
 	if !RedisEnabled || RedisClient == nil {
 		return nil, nil
 	}
-	
+
 	val, err := RedisClient.Get(ctx, "tweet:"+id).Result()
 	if err == redis.Nil {
 		// Cache miss
