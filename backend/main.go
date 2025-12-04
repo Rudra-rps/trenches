@@ -190,13 +190,13 @@ func PostNews(c *gin.Context) {
 
 func main() {
 	var err error
-	
+
 	// Use DATABASE_URL env var if available, otherwise fall back to default
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
 		dbURL = "host=postgres port=5432 user=trenches password=secret dbname=trenches sslmode=disable"
 	}
-	
+
 	db, err = sqlx.Connect("postgres", dbURL)
 	if err != nil {
 		log.Fatalln("DB connection error:", err)
@@ -234,13 +234,13 @@ func main() {
 
 	r := gin.Default()
 
-	// Enable CORS for frontend integration
+	// Enable CORS for frontend integration (allow all origins for production)
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:3001", "http://localhost:3000", "http://localhost:5173"},
+		AllowAllOrigins:  true,
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
 		ExposeHeaders:    []string{"Content-Length"},
-		AllowCredentials: true,
+		AllowCredentials: false,
 	}))
 
 
