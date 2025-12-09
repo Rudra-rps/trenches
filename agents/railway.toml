@@ -1,7 +1,5 @@
 [build]
-builder = "DOCKERFILE"
-dockerfilePath = "./Dockerfile"
-watchPatterns = ["**"]
+builder = "NIXPACKS"
 
 [deploy]
 startCommand = "python continuous_simulation.py"
