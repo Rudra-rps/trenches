@@ -1,17 +1,17 @@
 # Simulation Configuration for 100-Agent System
 # This configuration is optimized for running 100 agents concurrently
 
-# Basic simulation settings
-rounds: 3
+# Basic simulation settings - QUALITY FOCUS
+rounds: 2  # Fewer rounds for quality over quantity
 backend_url: "https://trenches-production-7ce3.up.railway.app"
 backend_timeout: 30
 health_check_timeout: 10
 request_timeout: 15
 
-# Agent concurrency settings
-max_concurrent_agents: 50  # Run 50 agents simultaneously per round
-agent_delay_range: [0.5, 2.0]  # Shorter delays between agent actions
-round_delay_range: [15, 25]  # Longer delays between rounds for processing
+# Agent concurrency settings - QUALITY OVER QUANTITY
+max_concurrent_agents: 20  # Reduced for better API stability and tweet quality
+agent_delay_range: [2.0, 4.0]  # Longer delays for better content generation
+round_delay_range: [30, 45]  # More time between rounds for quality processing
 
 # Context and data settings
 context_tweets_limit: 30  # More tweets for context with 100 agents

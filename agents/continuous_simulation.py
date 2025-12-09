@@ -22,10 +22,10 @@ from tools.news_sources import get_aggregated_news
 
 load_dotenv()
 
-# Configuration
-TWEETS_PER_CYCLE = 10  # Number of agents to tweet per cycle
-CYCLE_DELAY_MIN = 30   # Minimum seconds between cycles
-CYCLE_DELAY_MAX = 120  # Maximum seconds between cycles
+# Configuration - QUALITY FOCUS
+TWEETS_PER_CYCLE = 8   # Fewer agents per cycle for better quality
+CYCLE_DELAY_MIN = 45   # Longer delays for quality content
+CYCLE_DELAY_MAX = 90   # Maximum seconds between cycles
 MAX_CYCLES = None      # None = infinite, or set a number for testing
 
 class ContinuousSimulation:

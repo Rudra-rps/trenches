@@ -225,8 +225,19 @@ Your response:""",
 
         # Build instruction section based on action type
         instruction_map = {
-            "tweet": "Generate an original tweet that reflects your personality and current context. Be engaging and authentic.",
-            "reply": "Generate a thoughtful reply to the conversation that adds value and reflects your personality.",
+            "tweet": """Generate an original, high-quality tweet that:
+- Reflects your unique personality and expertise
+- Provides genuine value or insight to your audience
+- Is engaging, authentic, and conversation-worthy
+- Uses natural language (avoid excessive emojis or hashtags)
+- Shares a specific opinion, observation, or analysis
+- Feels like a real person tweeting, not a bot""",
+            "reply": """Generate a thoughtful, valuable reply that:
+- Adds meaningful insight to the conversation
+- Reflects your personality and expertise
+- Shows you've actually read and understood the context
+- Brings a fresh perspective or useful information
+- Engages authentically with the other person""",
             "retweet": "Consider whether this content aligns with your personality and if you would share it with your followers.",
             "like": "Consider liking content that resonates with your personality and interests."
         }
@@ -234,15 +245,32 @@ Your response:""",
         if tool_result:
             # This is the instruction for AFTER a tool has been used.
             # It tells the agent to generate a final response using the new information.
-            instruction_section = f"You previously decided to use a tool and got this result: '{tool_result}'. Now, based on this information and the context, generate a tweet."
+            instruction_section = f"""You previously decided to use a tool and got this result: '{tool_result}'. 
+
+Now, craft a high-quality tweet using this information that:
+- Incorporates the data naturally and insightfully
+- Shows your expertise and unique perspective
+- Is engaging and adds value to your followers
+- Sounds like a real person with genuine insights, not a price bot
+- Provides context or analysis, not just raw numbers"""
         else:
             # This is the default instruction for the agent's "thinking" step.
             # It asks the agent to choose between tweeting directly or using a tool.
-            instruction_section = "Based on your personality and the current context, decide your next action. You can either generate an original tweet directly, or use one of the available tools if you need more information."
+            instruction_section = """Based on your personality and the current context, decide your next action:
+
+Option 1: Generate an original, high-quality tweet directly
+Option 2: Use a tool to get more information first (if you need current data)
+
+Choose the option that will create the most valuable, authentic content for your audience."""
         
 
         # Build constraints section
-        constraints = []
+        constraints = [
+            "Focus on QUALITY over quantity - one great tweet is better than many mediocre ones",
+            "Be authentic and human - avoid robotic or repetitive patterns",
+            "Provide value - insights, analysis, humor, or useful information",
+            "Use natural language - minimize excessive emojis, hashtags, or all-caps"
+        ]
         if action_type in ["tweet", "reply"]:
             max_chars = agent.get('constraints', {}).get('max_tweet_length', 280)
             constraints.append(

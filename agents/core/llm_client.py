@@ -59,7 +59,7 @@ class LLMClient:
             self.logger.warning("Anthropic library not installed. Run: pip install anthropic")
 
     def _get_provider_from_agent(self, agent: Dict) -> str:
-        """Determine which provider to use for the agent"""
+        """Determine which provider to use for the agent with smart fallback"""
         agent_llm = agent.get('llm', {})
         provider = agent_llm.get('provider', 'groq').lower()
         model = agent_llm.get('model', self.config.default_model)
@@ -68,16 +68,29 @@ class LLMClient:
         if 'claude' in model.lower():
             provider = 'anthropic'
         elif 'gpt' in model.lower():
-            # GPT models need OpenAI, fall back to anthropic or mock
+            # GPT models need OpenAI, fall back to anthropic or groq
             provider = 'anthropic' if self.anthropic_client else 'groq'
         
-        # Validate provider availability
-        if provider == 'anthropic' and not self.anthropic_client:
-            self.logger.warning(f"Anthropic requested but not available, falling back to Groq")
-            provider = 'groq'
-        elif provider == 'groq' and not self.groq_client:
-            self.logger.warning(f"Groq requested but not available, falling back to Anthropic")
-            provider = 'anthropic'
+        # Smart fallback chain: Try preferred provider, then fallback
+        if provider == 'anthropic':
+            if self.anthropic_client:
+                return 'anthropic'
+            elif self.groq_client:
+                self.logger.warning(f"Anthropic not available, using Groq as fallback")
+                return 'groq'
+            else:
+                self.logger.error("No LLM providers available, using mock")
+                return 'mock'
+        
+        elif provider == 'groq':
+            if self.groq_client:
+                return 'groq'
+            elif self.anthropic_client:
+                self.logger.warning(f"Groq not available, using Anthropic as fallback")
+                return 'anthropic'
+            else:
+                self.logger.error("No LLM providers available, using mock")
+                return 'mock'
             
         return provider
 
@@ -87,6 +100,12 @@ class LLMClient:
         # Get configuration
         agent_llm = agent.get('llm', {})
         model = agent_llm.get('model', self.config.default_model)
+        
+        # If model is Claude/GPT, use a valid Groq model instead
+        if 'claude' in model.lower() or 'gpt' in model.lower():
+            model = 'llama-3.3-70b-versatile'
+            self.logger.info(f"Using Groq fallback model: {model}")
+        
         temperature = agent_llm.get('temperature', self.config.default_temperature)
         max_tokens = agent_llm.get('max_tokens', self.config.default_max_tokens)
 

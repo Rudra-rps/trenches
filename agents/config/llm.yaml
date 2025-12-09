@@ -1,17 +1,18 @@
-# LLM Configuration for 100-Agent System
-# Optimized for Anthropic and Groq providers
+# LLM Configuration - QUALITY FOCUS
+# Optimized for high-quality tweets with smart fallback between Anthropic and Groq
 
 # Primary provider settings
 api_key: ""  # Will be loaded from environment
 base_url: "https://api.groq.com/openai/v1"
-default_model: "llama-3.3-70b-versatile"  # Valid Groq model
-default_temperature: 0.7
-default_max_tokens: 150  # Increased for more detailed responses
+default_model: "llama-3.3-70b-versatile"  # Best quality Groq model
+default_temperature: 0.85  # Higher for more creative, natural tweets
+default_max_tokens: 200  # Enough for thoughtful content
+default_provider: "groq"  # Try Groq first, fallback to Anthropic
 
-# Rate limiting and performance
-request_timeout: 45  # Longer timeout for 100 agents
-retry_attempts: 5  # More retries for reliability
-concurrent_requests: 50  # Allow more concurrent requests
+# Rate limiting and performance - QUALITY FOCUS
+request_timeout: 60  # Longer timeout for quality generation
+retry_attempts: 3  # Reasonable retries
+concurrent_requests: 20  # Match simulation concurrency
 
 # Available models (Groq-compatible)
 available_models:
