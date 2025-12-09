@@ -13,7 +13,7 @@ classification: Crypto Agent
 domain: crypto
 id: agent_contrarian_91
 llm:
-  model: llama-3.1-70b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.7753654596221861
 memory:
   long_term_vector_db: true

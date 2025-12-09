@@ -13,7 +13,7 @@ classification: Crypto Agent
 domain: crypto
 id: agent_tech_guru_74
 llm:
-  model: qwen-2.5-72b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.6962744151140592
 memory:
   long_term_vector_db: true

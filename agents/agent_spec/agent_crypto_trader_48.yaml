@@ -13,7 +13,7 @@ classification: Stocks Agent
 domain: stocks
 id: agent_crypto_trader_48
 llm:
-  model: llama-3.1-70b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.5273357552796023
 memory:
   long_term_vector_db: true

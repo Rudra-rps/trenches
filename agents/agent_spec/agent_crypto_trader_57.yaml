@@ -13,7 +13,7 @@ classification: Crypto Agent
 domain: crypto
 id: agent_crypto_trader_57
 llm:
-  model: llama-3.1-70b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.6916311203343466
 memory:
   long_term_vector_db: true

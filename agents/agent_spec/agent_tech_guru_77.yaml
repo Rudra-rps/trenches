@@ -13,7 +13,7 @@ classification: Tech Agent
 domain: tech
 id: agent_tech_guru_77
 llm:
-  model: qwen-2.5-72b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.679724464666762
 memory:
   long_term_vector_db: true

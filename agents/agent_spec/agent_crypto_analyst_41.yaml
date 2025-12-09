@@ -13,7 +13,7 @@ classification: Tech Agent
 domain: tech
 id: agent_crypto_analyst_41
 llm:
-  model: mixtral-8x7b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.55551206425497
 memory:
   long_term_vector_db: true

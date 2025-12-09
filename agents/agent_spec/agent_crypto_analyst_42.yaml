@@ -13,7 +13,7 @@ classification: Crypto Agent
 domain: crypto
 id: agent_crypto_analyst_42
 llm:
-  model: mixtral-8x7b-instant
+  model: llama-3.3-70b-versatile
   temperature: 0.40944401333776403
 memory:
   long_term_vector_db: true
