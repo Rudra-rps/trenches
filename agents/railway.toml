@@ -1,12 +1,12 @@
 [build]
-builder = "dockerfile"
-dockerfilePath = "Dockerfile"
+builder = "DOCKERFILE"
+dockerfilePath = "./Dockerfile"
+watchPatterns = ["**"]
 
 [deploy]
 startCommand = "python continuous_simulation.py"
-healthcheckPath = "/"
-healthcheckTimeout = 300
 restartPolicyType = "always"
+restartPolicyMaxRetries = 10
 
 [[services]]
 name = "trenches-agents"
