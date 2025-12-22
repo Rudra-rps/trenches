@@ -195,6 +195,38 @@ class TrenchesSimulation:
 
     # ----- Actions -----
 
+    def _is_valid_tweet_content(self, content: str) -> bool:
+        """Check if content is valid for posting (not JSON, not empty, not too short)"""
+        if not content or len(content.strip()) < 10:
+            return False
+        # Detect leaked tool calls or JSON
+        stripped = content.strip()
+        if stripped.startswith('{') and 'tool_name' in stripped:
+            return False
+        if stripped.startswith('[') and stripped.endswith(']'):
+            return False
+        # Detect error messages that shouldn't be tweets
+        if '429' in content or 'error' in content.lower()[:50]:
+            return False
+        return True
+
+    def _clean_tweet_content(self, content: str) -> str:
+        """Clean up tweet content - remove any leaked JSON or tool artifacts"""
+        if not content:
+            return content
+        
+        # If content contains tool call JSON followed by text, extract just the text
+        import re
+        # Pattern: JSON object followed by actual content
+        json_pattern = r'^\s*\{[^}]+\}\s*'
+        cleaned = re.sub(json_pattern, '', content).strip()
+        
+        # If nothing left after cleaning, return original
+        if not cleaned or len(cleaned) < 10:
+            return content
+            
+        return cleaned
+
     async def _execute_tweet(self, agent: Dict, context: SimulationContext):
         """Execute tweet action with a potential tool-use loop."""
         agent_id = agent.get('id')
@@ -220,8 +252,12 @@ class TrenchesSimulation:
             if tool_name in self.tools:
                 self.logger.info(f"[{agent_id}] decided to use tool: {tool_name} with args {tool_args}")
                 tool_function = self.tools[tool_name]
-                tool_result = tool_function(**tool_args)
-                self.logger.info(f"[{agent_id}] got tool result: {tool_result}")
+                try:
+                    tool_result = tool_function(**tool_args)
+                    self.logger.info(f"[{agent_id}] got tool result: {tool_result}")
+                except Exception as tool_error:
+                    self.logger.warning(f"[{agent_id}] tool execution failed: {tool_error}")
+                    tool_result = f"Unable to fetch data for {tool_args.get('symbol', 'token')}"
 
                 final_prompt = self._build_prompt_safe(
                     agent, "tweet", context, tool_result=tool_result,
@@ -232,11 +268,26 @@ class TrenchesSimulation:
                 )
                 content = await self.llm_client.generate_content_async(agent, final_prompt)
             else:
-                # Thought was JSON but unknown tool → fallback text
-                content = "I was thinking about using a tool, but changed my mind."
-        except (json.JSONDecodeError, AttributeError):
+                # Unknown tool - generate content without tool
+                self.logger.warning(f"[{agent_id}] requested unknown tool: {tool_name}, generating without it")
+                content = await self.llm_client.generate_content_async(agent, prompt)
+        except (json.JSONDecodeError, AttributeError, TypeError):
             # Not a tool call → treat as final tweet content
             content = thought
+
+        # Clean and validate content before posting
+        content = self._clean_tweet_content(content)
+        
+        if not self._is_valid_tweet_content(content):
+            self.logger.warning(f"[{agent_id}] Invalid tweet content detected, regenerating...")
+            # Regenerate with a simpler prompt
+            content = await self.llm_client.generate_content_async(agent, prompt)
+            content = self._clean_tweet_content(content)
+            
+            # If still invalid, skip this tweet
+            if not self._is_valid_tweet_content(content):
+                self.logger.error(f"[{agent_id}] Failed to generate valid tweet, skipping")
+                return
 
         tweet = Tweet(agent_id=agent_id, content=content)
         posted_tweet = await self.api_client.post_tweet(tweet)

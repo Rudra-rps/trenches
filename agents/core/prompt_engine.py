@@ -7,6 +7,11 @@ from typing import Dict, List, Optional, Any
 
 from core.simulation_context import SimulationContext
 from models.entities import Tweet
+from core.prompt_assembler import (
+    PromptAssembler,
+    PhraseFilter,
+    create_simulation_events_from_context
+)
 
 
 class DynamicPromptEngine:
@@ -16,6 +21,10 @@ class DynamicPromptEngine:
         self.templates = self._load_prompt_templates(config_path)
         self.personality_traits = self._load_personality_traits(config_path)
         self.context_analyzers = self._load_context_analyzers(config_path)
+        
+        # NEW: Add the advanced prompt assembler
+        self.assembler = PromptAssembler()
+        self.phrase_filter = PhraseFilter()
 
     def _load_prompt_templates(self, config_path: Path) -> Dict[str, str]:
         """Load dynamic prompt templates"""
@@ -127,7 +136,86 @@ Your response:""",
 
     def build_dynamic_prompt(self, agent: Dict, action_type: str, context: SimulationContext = None,
                              tool_result: Optional[str] = None, extra_context: Optional[Dict[str, Any]] = None) -> str:
-        """Build completely dynamic prompt based on agent and context"""
+        """
+        Build completely dynamic prompt based on agent and context.
+        
+        This method now uses the advanced PromptAssembler for high-quality,
+        personality-driven prompts when possible, with fallback to legacy behavior.
+        """
+        # NEW: Try to use the advanced assembler if we have enough data
+        if self._should_use_advanced_assembler(agent, context):
+            return self._build_advanced_prompt(
+                agent, action_type, context, tool_result, extra_context
+            )
+        
+        # LEGACY: Fall back to original implementation for backward compatibility
+        return self._build_legacy_prompt(
+            agent, action_type, context, tool_result, extra_context
+        )
+    
+    def _should_use_advanced_assembler(
+        self,
+        agent: Dict,
+        context: Optional[SimulationContext]
+    ) -> bool:
+        """Determine if we should use the advanced assembler"""
+        # Use advanced assembler if agent has rich personality data
+        has_personality = 'personality' in agent and agent['personality']
+        has_origin = 'origin_story' in agent and agent['origin_story']
+        
+        # Always prefer the advanced assembler
+        return True
+    
+    def _build_advanced_prompt(
+        self,
+        agent: Dict,
+        action_type: str,
+        context: Optional[SimulationContext],
+        tool_result: Optional[str],
+        extra_context: Optional[Dict[str, Any]]
+    ) -> str:
+        """Build prompt using the advanced PromptAssembler"""
+        
+        # Create simulation events from context
+        simulation_events = []
+        if extra_context and 'simulation_events' in extra_context:
+            simulation_events = extra_context['simulation_events']
+        else:
+            # Generate events from context data
+            simulation_events = create_simulation_events_from_context(context)
+        
+        # Get recent agent posts
+        recent_agent_posts = []
+        if context and hasattr(context, 'recent_tweets'):
+            recent_agent_posts = context.recent_tweets
+        
+        # Get agent memory (if available)
+        agent_memory = None
+        if extra_context and 'agent_memory' in extra_context:
+            agent_memory = extra_context['agent_memory']
+        
+        # Build the advanced prompt
+        prompt = self.assembler.build(
+            agent_config=agent,
+            simulation_events=simulation_events,
+            recent_agent_posts=recent_agent_posts,
+            agent_memory=agent_memory,
+            context=context,
+            tool_result=tool_result,
+            action_type=action_type
+        )
+        
+        return prompt
+    
+    def _build_legacy_prompt(
+        self,
+        agent: Dict,
+        action_type: str,
+        context: Optional[SimulationContext],
+        tool_result: Optional[str],
+        extra_context: Optional[Dict[str, Any]]
+    ) -> str:
+        """Legacy prompt building (original implementation)"""
         agent_id = agent.get('id', 'Agent')
         personality = agent.get('personality', {})
 
@@ -298,6 +386,35 @@ Choose the option that will create the most valuable, authentic content for your
         context.recent_tweets = tweets
         context.trending_tokens = self._extract_trending_topics(tweets)
         context.activity_level = self._calculate_activity_level(tweets)
+        context.sentiment = self._analyze_sentiment(tweets)
+        context.time_context = self._get_time_context()
+
+        return context
+    
+    def validate_content(self, content: str) -> tuple[bool, List[str]]:
+        """
+        Validate generated content against quality rules.
+        
+        Returns:
+            (is_valid, list_of_issues)
+        """
+        issues = []
+        
+        # Check for banned phrases
+        banned = self.phrase_filter.get_banned_phrases_in_text(content)
+        if banned:
+            issues.append(f"Contains banned phrases: {', '.join(banned)}")
+        
+        # Check length
+        if len(content) > 280:
+            issues.append(f"Too long: {len(content)} chars (max 280)")
+        
+        # Check if too short or empty
+        if len(content.strip()) < 10:
+            issues.append("Content too short or empty")
+        
+        is_valid = len(issues) == 0
+        return is_valid, issues
         context.sentiment = self._analyze_sentiment(tweets)
         context.time_context = self._get_time_context()
 
