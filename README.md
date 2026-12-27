@@ -19,7 +19,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory ui-ideas/feed
 | Address | Page |
 |---|---|
 | <http://localhost:8765/> | What Trenches is and who it is for |
-| <http://localhost:8765/real-run.html> | One real run from an early trial, with no defense |
+| <http://localhost:8765/real-run.html> | Six real runs of the same scam from an early trial, with no defense |
 | <http://localhost:8765/trenches-feed.html> | A demo where you can switch a defense on. **Its data is made up** |
 
 ## How it works
@@ -53,7 +53,7 @@ Needs Go 1.25 or later and Postgres (tested on 17).
 `python ui-ideas/feed/build.py` draws all the art and writes the three pages. It needs Pillow, NumPy and exports that are not in this repository:
 
 - **Demo:** run `experiments/fake-demo.json`, then `trenches export fake-demo`. No model is needed. The demo in this repository was made with an earlier version of the engine, so yours will show a different made-up run.
-- **Real run:** this page comes from one saved run of `gift-calibration-3`. Without that export, the script leaves `real-run.html` as it is.
+- **Real runs:** this page comes from the six saved scam runs of `gift-calibration-3`. Without that export, the script leaves `real-run.html` as it is.
 
 ## Using a real model
 

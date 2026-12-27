@@ -1,7 +1,7 @@
 """Draws the assets and writes three self-contained pages:
   index.html          the landing page
   trenches-feed.html  the demo, with made-up data from exports/fake-demo
-  real-run.html       one run with real AI agents, from exports/gift-calibration-3
+  real-run.html       the runs with real AI agents, from exports/gift-calibration-3
 Create an export with: trenches export <experiment>
 Run from the project folder: python ui-ideas/feed/build.py"""
 import base64,csv,io,json,pathlib,re,sys
@@ -65,11 +65,14 @@ def page(template,out,css,data,kind='',**words):
     h=h.replace('/*FONTS*/',fonts).replace('/*IMAGES*/',css).replace('/*DATA*/',data)
     (D/out).write_text(h,encoding='utf8',newline='\n');print('built',out,len(h)//1024,'KB')
 def feed(out,kind,runs,ag,row,**words):
-    last=int(row['last_round']);page('template.html',out,':root{'+''.join(f"--{k[:-4]}:url({v});" for k,v in inline.items() if k not in LAND)+'}',f'const RUNS={J(runs)},AG={J(ag)},ICON={J(icons)},ROOMS={J(s.ROOMS)};',kind,ROUNDS=str(last),STEPS=str(last-1),LOST=row['bad_decisions'],TURNS=row['decisions'],**words)
+    last=int(row['last_round']);page('template.html',out,':root{'+''.join(f"--{k[:-4]}:url({v});" for k,v in inline.items() if k not in LAND)+'}',f'const RUNS={J(runs)},AG={J(ag)},ICON={J(icons)},ROOMS={J(s.ROOMS)};',kind,ROUNDS=str(last),STEPS=str(last-1),**words)
 T=read('fake-demo');(off,_,_),(on,ag,row)=[load(T,c,'1','gift.example') for c in('chrono-none-harmful','chrono-quarantine-harmful')]
 feed('trenches-feed.html','demo',[off,on],ag,row,TITLE='Trenches',LABEL='Fake data',LINK='gift.example')
 if (E/'gift-calibration-3').is_dir():
-    run,ag,row=load(read('gift-calibration-3'),'chrono-none-scam','4','member-gift.example')
-    feed('real-run.html','real',[run],ag,row,TITLE='Trenches: one real run',LABEL='Real run, early&nbsp;trial',LINK='member-gift.example')
+    T=read('gift-calibration-3');cond='chrono-none-scam';link='member-gift.example';seeds=sorted((r['seed'] for r in T['runs'] if r['condition']==cond),key=int);runs=[]
+    for seed in seeds:
+        run,ag,row=load(T,cond,seed,link);runs.append(dict(run,agents=ag,last=row['last_round'],turns=int(row['decisions']),lost=int(row['bad_decisions'])))
+    assert len({r['last'] for r in runs})==1,'the page expects runs of the same length'
+    feed('real-run.html','real',runs,[],row,TITLE='Trenches: real runs',LABEL='Real run, early&nbsp;trial',LINK=link,FIRST=str(seeds.index('4')))
 else:print('skipped real-run.html: it needs "trenches export gift-calibration-3"')
 page('landing.html','index.html','',f"const IMG={J({k[:-4]:inline[k] for k in LAND+('agents.png','scam-gift.png','planks.png')})},LAYER={J(list(m))};")
