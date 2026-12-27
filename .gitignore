@@ -1,0 +1,14 @@
+/bin/
+/exports/
+.env
+*.exe
+/data/
+__pycache__/
+
+# Local tool settings
+/.claude/
+
+# Early design drafts, kept on the development machine
+/ui-ideas/*
+!/ui-ideas/feed/
+/ui-ideas/feed/preview.png
