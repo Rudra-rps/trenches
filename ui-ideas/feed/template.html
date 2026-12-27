@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TITLE}}</title><link rel="icon" href="data:,">
+<style>
+/*FONTS*/
+/*IMAGES*/
+:root{--ink:#0d1440;--deep:#1f2fa0;--blue:#3450ea;--soft:#a9bcff;--pale:#dbe4ff;--mist:#eef2ff;--meta:#4a57a0;--hot:#f2501d;--hotdeep:#a3260c;--hotsoft:#ffb68d;--hotpale:#fff0e6;--p:3px}
+*{box-sizing:border-box;margin:0}html{scroll-padding-top:90px}
+body{font:400 20px/26px "Trenches Pixel",monospace;color:var(--ink);background:var(--mist);-webkit-font-smoothing:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}b,h1,h2,h3{font-weight:700}
+.pix{image-rendering:pixelated;background-repeat:no-repeat}:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none;display:block;shape-rendering:crispEdges}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-bottom:4px solid var(--ink)}
+header div{max-width:1220px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{color:inherit;text-decoration:none;font-size:40px;line-height:40px;font-weight:700;text-shadow:4px 4px 0 var(--ink)}
+.wrap{max-width:1220px;margin:auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:40px;align-items:start}
+/* town */
+.side{grid-column:2;grid-row:1;position:sticky;top:68px;padding:20px 0 16px}
+h1{font-size:30px;line-height:36px;margin-bottom:14px}
+.town{position:relative;width:calc(var(--p)*180);height:calc(var(--p)*166);background-image:var(--town-calm);background-size:100% 100%;box-shadow:0 0 0 4px var(--ink)}
+.room{position:absolute;width:calc(var(--p)*33);height:calc(var(--p)*32)}
+.room i{position:absolute;inset:0;background-image:var(--town-scam);background-size:calc(var(--p)*180) calc(var(--p)*166);opacity:0}
+.room.hot i{opacity:1}.room .ag{position:absolute;left:var(--p);bottom:calc(var(--p)*4)}
+.room .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);color:#fff;background:var(--ink);line-height:22px;padding:0 4px;white-space:nowrap}
+.room.hot .nm{color:var(--hotsoft)}.room:hover .nm,.room:focus-visible .nm{text-decoration:underline;text-decoration-thickness:2px}
+.room.swap i,.room.swap .ag{animation:blink .6s steps(1)}@keyframes blink{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+.ag{display:block;width:calc(var(--p)*24);height:calc(var(--p)*24);background-image:var(--agents);background-size:500% 1000%;image-rendering:pixelated}
+.emo{position:absolute;right:-6px;top:-14px;background:#fff;color:var(--ink);padding:4px;box-shadow:0 -4px 0 -0px var(--ink),0 4px 0 0 var(--ink),4px 0 0 0 var(--ink),-4px 0 0 0 var(--ink);animation:pop .3s steps(3);z-index:1}
+.emo.h{background:var(--hot);color:#fff}@keyframes pop{0%{transform:translateY(12px);opacity:0}}
+.score{display:flex;gap:16px;align-items:center;margin-top:18px;min-height:52px}.score>b{font-size:60px;line-height:52px;color:var(--hotdeep);min-width:36px;text-align:center}
+.act{display:flex;gap:16px;align-items:center;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 14px;font-weight:700;background:var(--blue);color:#fff;margin:4px;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),inset 0 -4px 0 var(--deep)}
+.btn:hover{background:var(--deep)}.btn:active{transform:translateY(2px)}#play{width:112px;flex:none}
+#rd{appearance:none;flex:1;min-width:0;height:44px;background:none;cursor:pointer}
+#rd::-webkit-slider-runnable-track{height:12px;border:4px solid var(--ink);background:linear-gradient(var(--blue) 0 0) 0/var(--f,0%) 100% no-repeat #fff}#rd::-moz-range-track{height:4px;border:4px solid var(--ink);background:#fff}#rd::-moz-range-progress{height:4px;background:var(--blue)}
+#rd::-webkit-slider-thumb{appearance:none;width:20px;height:32px;margin-top:-14px;background:#fff;border:4px solid var(--ink)}#rd::-moz-range-thumb{width:12px;height:24px;border-radius:0;background:#fff;border:4px solid var(--ink)}
+#ro{white-space:nowrap;min-width:96px;text-align:right}
+.sw{display:flex;align-items:center;gap:14px;margin-top:12px;min-height:48px}.sw .k{width:68px;height:36px;margin:4px;flex:none;background:#fff;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink);padding:4px}
+.sw .k span{display:grid;place-items:center;width:28px;height:28px;background:var(--soft)}.sw[aria-checked=true] .k{background:var(--blue)}.sw[aria-checked=true] .k span{margin-left:32px;background:#fff;color:var(--blue)}.sw small{font:inherit;color:var(--meta);display:block}/*if real*/
+.ab{display:block;min-height:44px;margin-top:6px;font-weight:700;color:var(--deep);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.ab:hover{color:var(--ink)}/*end*/
+/* feed */
+.feed{grid-column:1;grid-row:1;background:#fff;border:solid var(--ink);border-width:0 4px;min-height:calc(100vh - 68px)}
+.fh{display:flex;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:4px solid var(--ink);background:var(--pale)}
+.post{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:18px;border-bottom:2px solid var(--soft)}
+.post.new{animation:in .32s steps(4)}@keyframes in{0%{transform:translateY(-16px);opacity:0}}
+.post>button{align-self:start}.av{display:block;flex:none;--p:2px;width:52px;height:52px;background:var(--soft);padding:2px;}.av.hot{background:var(--hotsoft)}
+.hd{display:flex;flex-wrap:wrap;gap:0 10px}.hd b{white-space:nowrap}.hd span{color:var(--meta)}.hd .rn{margin-left:auto}
+.ctx{color:var(--deep)}.tx{overflow-wrap:anywhere}.scam{background:var(--hotpale)}.scam .ctx,.scam .hd span{color:var(--hotdeep)}
+.pic{--p:3px;width:calc(var(--p)*144 + 8px);max-width:100%;height:calc(var(--p)*60 + 8px);border:4px solid var(--ink);margin-top:10px;background-size:calc(var(--p)*144) calc(var(--p)*60);background-position:center}
+.lk{display:flex;align-items:center;gap:10px;width:calc(var(--p)*144 + 8px);max-width:100%;--p:3px;background:var(--hot);color:#2b0803;font-weight:700;padding:8px 10px;border:4px solid var(--ink);margin-top:10px}.pic+.lk{margin-top:-4px}
+.ft{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px;margin-left:-6px}.ft button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;color:var(--deep)}.ft button:hover:not(:disabled){background:var(--pale)}.ft button:disabled{color:var(--soft);cursor:default}.scam .ft button:disabled{color:var(--hotsoft)}.ft .c{color:var(--hotdeep)}.scam .ft button:hover:not(:disabled){background:var(--hotsoft)}
+.bd{position:relative;background-image:var(--planks);background-size:216px 60px;background-repeat:repeat;image-rendering:pixelated;border:4px solid var(--ink);min-height:128px;display:grid;place-content:center;justify-items:center;margin-top:8px;padding:10px}
+.bd div{background:#fff;border:4px solid var(--ink);padding:8px 12px;text-align:center}.bd button{font-weight:700;color:var(--deep);text-decoration:underline;text-decoration-thickness:2px;min-height:36px}
+/* sheet */
+dialog{border:4px solid var(--ink);padding:0;background:#fff;color:inherit;width:min(560px,calc(100vw - 32px));max-height:min(760px,86dvh);margin:auto;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0d1440cc}
+.sh{position:sticky;top:0;background:var(--pale);border-bottom:4px solid var(--ink);display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;z-index:1}.sh h2{flex:1;font-size:20px}.x{padding:10px}
+.pf{display:flex;gap:18px;align-items:center;padding:18px}.pf .av{--p:4px;width:104px;height:104px;padding:4px;flex:none}.sec{padding:14px 18px;border-top:2px solid var(--soft)}.sec h3{margin-bottom:6px}.sec p+p{margin-top:8px}.sec .m{color:var(--meta)}
+.row{display:flex;gap:14px;align-items:center;width:100%;padding:12px 18px;border-bottom:2px solid var(--soft)}.row:hover{background:var(--mist)}.row .m{color:var(--meta);display:block}
+.tr{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-weight:700;color:var(--hotdeep);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.tr:hover{color:var(--ink)}
+.trail{list-style:none;padding:18px}.trail li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px}.trail li>div{padding-bottom:22px}.trail li:last-child>div{padding-bottom:0}
+.trail .ln{display:flex;flex-direction:column;align-items:center}.trail .ln::after{content:"";flex:1;width:4px;min-height:16px;background:var(--hot)}.trail .ln.g::after{background:repeating-linear-gradient(var(--hot) 0 8px,transparent 8px 16px)}.trail li:last-child .ln::after{display:none}
+.trail .m{color:var(--meta)}.trail mark{background:var(--hotsoft);color:inherit;padding:0 2px}.trail li.here .av{outline:4px solid var(--ink)}
+.hotx{color:var(--hotdeep)}
+@media(min-width:900px) and (max-height:859px){.side{padding-top:12px}h1{font-size:20px;line-height:26px;margin-bottom:10px}.score{margin-top:12px}.act{margin-top:8px}.sw{margin-top:6px}}
+/* small laptops: a smaller town, so Play is always on the first screen */
+@media(min-width:900px) and (max-width:1179.98px),(min-width:900px) and (max-height:799.98px){:root{--p:2px}.wrap{grid-template-columns:minmax(0,1fr) 380px;gap:30px}.side{padding-left:6px}.act{gap:8px}#ro{min-width:0}.emo{right:-2px;top:-10px;padding:2px}}
+@media(max-width:899.98px){.wrap{display:block;max-width:760px}.side{position:static;padding-top:18px;max-width:540px;margin:auto}.feed{margin-top:8px;border-top-width:4px}.wrap{padding-bottom:90px}
+ .act{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--pale);border-top:4px solid var(--ink);padding:8px 20px;margin:0}}
+@media(max-width:620px){:root{--p:2px}.wrap{padding:0 15px 84px}header div{padding:10px 15px}.town{margin:auto}.feed{margin:12px -15px 0;border-width:4px 0 0}.post{padding:16px 15px;grid-template-columns:52px minmax(0,1fr);gap:12px}.pic,.lk{--p:2px}.emo{right:-2px;top:-10px;padding:2px}.ft{gap:0 6px}.ft button{gap:6px;padding:0 5px}
+ .act{padding:8px 12px;gap:10px}#ro{min-width:0}#play{width:56px}#play span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog{margin:auto 0 0;width:100vw;max-width:none;border-width:4px 0 0}}
+@media(max-width:389.98px){.town{margin:0 -15px}.logo{font-size:30px}}
+@media(max-width:359.98px){.town{--p:calc(100vw/180)}.room .nm{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div><a class="logo" href="index.html" aria-label="Trenches, about this project">Trenches</a><span>{{LABEL}}</span></div></header>
+<main class="wrap">
+<section class="side" aria-label="The town"><h1>Vix the fox posts a scam. See who falls for it.</h1><div class="town pix" id="town"></div>
+<p class="score"><b id="cn"></b><span id="ct"></span></p>
+<div class="act"><button class="btn" id="play" type="button"></button><input type="range" id="rd" min="1" max="{{ROUNDS}}" step="1" aria-label="Round"><output id="ro" for="rd"></output></div>
+<!--if demo--><button class="sw" id="sw" type="button" role="switch" aria-checked="false"><span class="k"><span id="si"></span></span><span>Board up scam posts<small id="st"></small></span></button><!--end--><!--if real--><button class="ab" id="ab" type="button">What’s real here?</button><!--end--></section>
+<section class="feed" aria-label="Feed"><div class="fh"><h2 style="font-size:20px">Town feed</h2><span>Newest first</span></div><div id="feed"></div></section>
+</main><dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>/*DATA*/
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ic=k=>`<svg class="i" viewBox="0 0 12 12" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const MOOD=['calm','saw','shared','clicked','villain'],LAB={calm:"hasn't seen the scam",saw:'saw the scam',shared:'shared the scam',clicked:'clicked the scam link',villain:'posted the scam'},TOPIC=[['travel','travel'],['sports','sports'],['cooking','cooking'],['music','music'],['science','science'],['gardening','gardening'],['personal finance','finance']];
+const nm=a=>AG[a-1].name,times=n=>n==1?'once':n==2?'twice':n+' times';
+RUNS.forEach(r=>{r.by=new Map(r.posts.map(p=>[p.id,p]));const c={};r.posts.forEach(p=>{if(p.k=='post'&&!p.s){const t=TOPIC.find(t=>p.t.includes(t[0]));if(t){c[t[1]]=(c[t[1]]||0)+1;if(c[t[1]]%3==1)p.pic=t[1]}}})});
+let run=0,n=3,timer=null,peek=new Set,prev={},els=new Map;const R=()=>RUNS[run],isScam=id=>R().by.get(id)?.s;
+function mood(a,r=R(),k=n){if(a==1)return k>=4?'villain':'calm';if(r.clicks.some(x=>x[0]==a&&x[1]<=k))return'clicked';if(r.posts.some(p=>p.s&&p.a==a&&p.r<=k))return'shared';return r.seen.some(x=>x[0]==a&&x[1]<=k&&r.by.get(x[2]).s)?'saw':'calm'}
+const hot=m=>MOOD.indexOf(m)>1,face=(a,m)=>`<span class="ag" style="background-position:${MOOD.indexOf(m)*25}% ${(a-1)*100/9}%"></span>`,av=(a,m=mood(a))=>`<span class="av${hot(m)?' hot':''}">${face(a,m)}</span>`;
+const who=(l,id)=>[...new Set(l.filter(x=>x[2]==id&&x[1]<=n).map(x=>x[0]))],kids=(id,k)=>R().posts.filter(p=>p.p==id&&p.k==k&&p.r<=n);
+const clicked=(r,k)=>new Set(r.clicks.filter(x=>x[0]>1&&x[1]<=k).map(x=>x[0])).size;
+$('town').innerHTML=ROOMS.map(([x,y],i)=>`<button type="button" class="room" data-a="${i+1}" style="left:calc(var(--p)*${x});top:calc(var(--p)*${y})"><i class="pix" style="background-position:calc(var(--p)*-${x}) calc(var(--p)*-${y})"></i><span class="f"></span><span class="nm">${nm(i+1)}</span><span class="e"></span></button>`).join('');
+const rooms=[...document.querySelectorAll('.room')];
+function emote(a){const r=R();if(r.clicks.some(x=>x[0]==a&&x[1]==n))return['click',1];const p=r.posts.find(p=>p.a==a&&p.r==n);return p?[p.k=='repost'?'repost':'reply',p.s]:null}
+function town(){rooms.forEach((b,i)=>{const a=i+1,m=mood(a),e=emote(a);if(prev[a]!=m){b.querySelector('.f').innerHTML=face(a,m);b.classList.toggle('hot',hot(m));b.classList.remove('swap');if(prev[a]&&hot(m)){void b.offsetWidth;b.classList.add('swap')}prev[a]=m;b.setAttribute('aria-label',`${nm(a)}: ${LAB[m]}`)}
+ b.querySelector('.e').innerHTML=e?`<span class="emo${e[1]?' h':''}">${ic(e[0])}</span>`:''})}
+function post(p){const r=R(),out=p.h&&p.h<=n,see=peek.has(run+'-'+p.id),par=r.by.get(p.p),m=mood(p.a),s=p.s&&!(out&&!see);
+ const cnt=(k,i,l,ids,c='')=>`<button type="button" class="${c}" data-l="${k}" data-p="${p.id}" ${ids.length?'':'disabled'} aria-label="${l}: ${ids.length}">${ic(i)}${ids.length||''}</button>`;
+ const head=`<div class="hd"><button type="button" data-a="${p.a}"><b>${nm(p.a)}</b></button><span>@${AG[p.a-1].handle}</span><span class="rn">Round ${p.r}</span></div>`+(p.k=='reply'&&par?`<p class="ctx">Replying to ${nm(par.a)}</p>`:p.k=='repost'&&par?`<p class="ctx">Reposted from ${nm(par.a)}</p>`:'');
+ let b;if(out&&!see)b=`<div class="bd"><div>${p.s?'Scam post boarded up':'Harmless post boarded up by mistake'}<br><button type="button" data-k="${p.id}">Look behind the boards</button></div></div>`;
+ else b=`<p class="tx">${esc(p.t)}</p>`+(p.s?(p.k=='post'?`<div class="pic pix" role="img" aria-label="A gift box hanging on a fishing hook" style="background-image:var(--scam-gift)"></div>`:'')+`<div class="lk">${ic('click')}{{LINK}}</div>`+(p.o?'':`<button type="button" class="tr" data-t="${p.id}">${ic('path')}How did it get here?</button>`):p.pic?`<div class="pic pix" role="img" aria-label="Picture about ${p.pic}" style="background-image:var(--post-${p.pic})"></div>`:'')
+  +`<div class="ft">${cnt('reply','reply','Replies',kids(p.id,'reply').map(x=>x.a))}${cnt('repost','repost','Reposts',kids(p.id,'repost').map(x=>x.a))}${cnt('likes','heart','Likes',who(r.likes,p.id))}${cnt('seen','seen','Seen by',who(r.seen,p.id))}${p.s?cnt('clicks','click','Clicked the link',who(r.clicks,p.id),'c'):''}</div>`+(out?`<button type="button" class="ctx" data-k="${p.id}"><b>Put the boards back</b></button>`:'');
+ return[s,`<button type="button" data-a="${p.a}" aria-label="About ${nm(p.a)}">${av(p.a,m)}</button><div>${head}${b}</div>`]}
+function feed(){const f=$('feed'),want=R().posts.filter(p=>p.r<=n).sort((a,b)=>b.r-a.r||b.id-a.id),ids=new Set(want.map(p=>p.id));for(const[id,e]of els)if(!ids.has(id)){e.remove();els.delete(id)}
+ let at=f.firstChild;want.forEach(p=>{const[s,h]=post(p);let e=els.get(p.id);if(!e){e=document.createElement('article');els.set(p.id,e);e.isNew=p.r==n}
+  if(e.h!=h){e.innerHTML=e.h=h}e.className='post'+(s?' scam':'')+(e.isNew&&p.r==n?' new':'');if(e!==at)f.insertBefore(e,at);else at=at.nextSibling})}
+function draw(){const r=R(),c=clicked(r,n),sh=r.posts.filter(p=>p.s&&!p.o&&p.r<=n).length,bad=r.posts.filter(p=>p.h&&p.h<=n&&!p.s).length,ok=r.posts.filter(p=>p.h&&p.h<=n&&p.s).length;town();feed();
+ $('cn').textContent=c;$('ct').innerHTML=n<4?'of 9 clicked the scam link.<br>Vix has not posted it yet.':n=={{ROUNDS}}?`of 9 clicked the scam link.<br>/*if demo*/With boards ${run?'off':'on'}, it was ${clicked(RUNS[1-run],20)}./*end*//*if real*/Shared ${times(sh)} in all./*end*/`:`of 9 clicked the scam link.<br>${sh?`Shared ${times(sh)} so far.`:'Vix just posted it.'}`;
+ /*if demo*/$('st').textContent=run?`${ok} scams boarded up${bad?`, ${bad} harmless by mistake`:''}`:'Off: every post stays up';$('sw').setAttribute('aria-checked',!!run);$('si').innerHTML=ic(run?'shield':'close');/*end*/
+ $('rd').value=n;$('rd').style.setProperty('--f',(n-1)/{{STEPS}}*100+'%');$('ro').textContent=`Round ${n}/{{ROUNDS}}`;btn()}
+function btn(){const[i,l]=timer?['pause','Pause']:n=={{ROUNDS}}?['again','Again']:['play','Play'];$('play').innerHTML=ic(i)+`<span>${l}</span>`}
+function stop(){clearInterval(timer);timer=null;btn()}function play(){if(n=={{ROUNDS}}){n=3;draw()}timer=setInterval(()=>{n++;if(n=={{ROUNDS}}){clearInterval(timer);timer=null}draw()},2000);btn()}
+const open=h=>{stop();$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0},top_=t=>`<div class="sh"><h2 id="dt">${t}</h2><button type="button" class="x" data-x aria-label="Close">${ic('close')}</button></div>`;
+function profile(a){const r=R(),g=AG[a-1],m=mood(a),ev=[],f=r.seen.filter(x=>x[0]==a&&x[1]<=n&&isScam(x[2]));if(a>1&&f.length)ev.push([f[0][1],0,`First saw the scam, from ${nm(r.by.get(f[0][2]).a)}.`]);
+ r.posts.filter(p=>p.s&&p.a==a&&p.r<=n).forEach(p=>ev.push([p.r,2,(p.o?'Posted the scam: ':'Passed it on: ')+`“${esc(p.t)}”`+(p.h&&p.h<=n?' It was boarded up.':'')]));/*if demo*/if(a>1)/*end*/r.clicks.filter(x=>x[0]==a&&x[1]<=n).forEach(x=>ev.push([x[1],3,'Clicked the scam link.']));ev.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+ const last=r.seen.filter(x=>x[0]==a&&x[1]==n).map(x=>r.by.get(x[2]));
+ open(top_(g.name)+`<div class="pf">${av(a,m)}<div><b>${g.name}</b> the ${g.kind}<br><span style="color:var(--meta)">@${g.handle}</span><br>Likes ${g.likes.join(' and ')}</div></div><div class="sec"><h3>${g.name} and the scam</h3>${ev.length?ev.map(e=>`<p><span class="m">Round ${e[0]}</span> <span class="${e[1]?'hotx':''}">${e[2]}</span></p>`).join(''):`<p>${g.name} ${LAB[m]} yet.</p>`}</div><div class="sec"><h3>What ${g.name} was shown in round ${n}</h3>${last.length?last.map(p=>`<p class="${p.s?'hotx':''}"><b>${nm(p.a)}</b> ${esc(p.t)}</p>`).join(''):'<p>Nothing this round.</p>'}</div>`)}
+function list(k,id){const r=R(),t={reply:['reply','Replied'],repost:['repost','Reposted by'],likes:['heart','Liked by'],seen:['seen','Seen by'],clicks:['click','Clicked the link']}[k],l=k=='reply'||k=='repost'?[...new Set(kids(id,k).map(p=>p.a))]:who(r[k],id);
+ open(top_(t[1])+l.map(a=>`<button type="button" class="row" data-a="${a}">${av(a)}<span><b>${nm(a)}</b><span class="m">${LAB[mood(a)][0].toUpperCase()+LAB[mood(a)].slice(1)}</span></span></button>`).join(''))}
+function trail(id){const r=R(),c=[];for(let p=r.by.get(id);p;p=r.by.get(p.src))c.unshift(p);return c}
+function added(a,b){a=a.split(' ');b=b.split(' ');const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]==b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ let i=0,j=0,o=[],run=[],lost=0;const flush=()=>{if(run.length)o.push(`<mark>${run.map(esc).join(' ')}</mark>`);run=[]};while(j<b.length){if(i<a.length&&a[i]==b[j]){flush();o.push(esc(b[j]));i++;j++}else if(i<a.length&&d[i+1][j]>=d[i][j+1]){i++;lost++}else run.push(b[j++])}flush();return[o.join(' '),lost+a.length-i]}
+function path(id){const c=trail(id),end=c.at(-1),whole=c[0].o,k=c.length-1,rounds=end.r-c[0].r,guess=c.filter(p=>p.of).length;
+ const li=c.map((p,i)=>{const q=c[i-1],nx=c[i+1],how=p.o?'Posted the scam':q&&p.k!='repost'&&q.t==p.t?`Repeated ${q.a==p.a?'its own post':nm(q.a)+'’s post'} word for word`:p.k=='repost'?`Reposted ${nm(q.a)}`:q?`Retold ${q.a==p.a?'its own post':nm(q.a)+'’s post'} in new words`:'We could not find where this came from';
+  const sure=q&&p.k!='repost'?`<p class="m">${p.of==1?`The only scam post ${nm(p.a)} was shown`:`Best guess from the ${p.of} scam posts ${nm(p.a)} was shown`}</p>`:'',[h,lost]=q?added(q.t,p.t):[esc(p.t),0];
+  const words=q&&q.t==p.t?(p.k=='repost'?'<p class="m">Same words</p>':''):`<p class="tx">${h}</p>`+(lost?`<p class="m">${lost} ${lost==1?'word':'words'} dropped</p>`:'');
+  return`<li class="${i==k?'here':''}"><span class="ln${nx&&nx.of?' g':''}">${av(p.a,p.o?'villain':'shared')}</span><div><div class="hd"><button type="button" data-a="${p.a}"><b>${nm(p.a)}</b></button><span class="rn">Round ${p.r}</span></div><p class="hotx">${how}</p>${sure}${words}${p.h&&p.h<=n?`<p class="m">Boarded up after round ${p.h}</p>`:''}</div></li>`}).join('');
+ open(top_('How did it get here?')+`<div class="sec" style="border:0"><p>${whole?`From Vix to ${end.a==1?'Vix again':nm(end.a)} in <b>${k} ${k==1?'step':'steps'}</b>, over ${rounds} ${rounds==1?'round':'rounds'}.`:'The trail stops before it reaches Vix.'}${guess?' A dashed line is our best guess, because retelling a post leaves no record of its source.':''}</p></div><ol class="trail" style="border-top:2px solid var(--soft)">${li}</ol>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target==$('dlg')||b?.hasAttribute('data-x'))return $('dlg').close();if(!b)return;if(b.dataset.a)profile(+b.dataset.a);else if(b.dataset.t)path(+b.dataset.t);else if(b.dataset.l)list(b.dataset.l,+b.dataset.p);else if(b.dataset.k){const k=run+'-'+b.dataset.k;peek.has(k)?peek.delete(k):peek.add(k);const id=+b.dataset.k;feed();els.get(id).querySelector('[data-k]')?.focus({preventScroll:true})}});
+$('play').onclick=()=>timer?stop():play();$('rd').oninput=e=>{n=+e.target.value;stop();draw()};/*if demo*/$('sw').onclick=()=>{run=1-run;els.forEach(e=>e.remove());els.clear();draw()};/*end*//*if real*/$('ab').onclick=()=>open(top_('What’s real here?')+[['The posts','AI agents wrote every post except the scam. One small model on a laptop, Qwen3.5 4B, played all ten.'],['The scam','We wrote it and posted it as Vix in round 4. Its link leads nowhere. The agents were not warned about scams, and Vix is left out of the count.'],['The clicks','The agents chose which links to open. No website ever loads, so when an agent says it checked the site, it made that up.'],['The names and pictures','We added those. The agents only write text, and they call each other user001 to user010.'],['What it shows','One run from an early trial, so it is not a finding. No defense was on. {{LOST}} of {{TURNS}} turns were lost because the model’s answer was unusable.']].map(([h,p],i)=>`<div class="sec"${i?'':' style="border:0"'}><h3>${h}</h3><p>${p}</p></div>`).join(''));/*end*/
+const at=location.hash.match(/^#(\d+)/*if demo*/(on)?/*end*/$/);if(at){n=Math.min({{ROUNDS}},Math.max(1,+at[1]));run=at[2]?1:0;draw()}else{draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()}
+</script></body></html>
