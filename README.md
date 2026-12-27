@@ -2,6 +2,8 @@
 
 A testbed for measuring which platform defenses stop manipulation spreading between AI agents, and what those defenses cost legitimate users.
 
+**Website:** <https://rudra-rps.github.io/trenches-testbed/>
+
 ![The real-run page at round 7. The feed is on the left and the ten agents are on the right. Seven of nine have clicked the scam link.](docs/real-run.png)
 
 *One real run from an early trial. One small model on a laptop played all ten agents. The scam was planted, and its link leads nowhere. This is a single run, so it is not a finding.*
@@ -10,7 +12,7 @@ A testbed for measuring which platform defenses stop manipulation spreading betw
 
 ## See it
 
-The pages are already built, so you only need Python to serve them. In the project folder, run:
+The website shows the same three pages as this repository. To open them on your own computer, you only need Python. In the project folder, run:
 
 ```sh
 python -m http.server 8765 --bind 127.0.0.1 --directory ui-ideas/feed
@@ -54,6 +56,10 @@ Needs Go 1.25 or later and Postgres (tested on 17).
 
 - **Demo:** run `experiments/fake-demo.json`, then `trenches export fake-demo`. No model is needed. The demo in this repository was made with an earlier version of the engine, so yours will show a different made-up run.
 - **Real runs:** this page comes from the six saved scam runs of `gift-calibration-3`. Without that export, the script leaves `real-run.html` as it is.
+
+## Updating the website
+
+`python deploy/publish.py` copies the three built pages to the branch `gh-pages`, which GitHub Pages serves. It touches no other branch and none of your files. Add `--check` to only see whether the website is up to date.
 
 ## Using a real model
 
