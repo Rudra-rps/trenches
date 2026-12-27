@@ -12,3 +12,7 @@ __pycache__/
 /ui-ideas/*
 !/ui-ideas/feed/
 /ui-ideas/feed/preview.png
+
+# rendered video, made by video/make/make.py
+/video/*.mp4
+/video/*.wav
