@@ -52,7 +52,7 @@ Needs Go 1.25 or later and Postgres (tested on 17).
 
 `python ui-ideas/feed/build.py` draws all the art and writes the three pages. It needs Pillow, NumPy and exports that are not in this repository:
 
-- **Demo:** run `experiments/fake-demo.json`, then `trenches export fake-demo`. No model is needed.
+- **Demo:** run `experiments/fake-demo.json`, then `trenches export fake-demo`. No model is needed. The demo in this repository was made with an earlier version of the engine, so yours will show a different made-up run.
 - **Real run:** this page comes from one saved run of `gift-calibration-3`. Without that export, the script leaves `real-run.html` as it is.
 
 ## Using a real model
