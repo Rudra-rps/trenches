@@ -1,0 +1,85 @@
+{
+  "name": "ollama-trial-2",
+  "seeds": [
+    1
+  ],
+  "rounds": 8,
+  "feed_size": 5,
+  "text_limit": 280,
+  "memory_size": 10,
+  "opening_post": true,
+  "max_failure_rate": 0.05,
+  "population": {
+    "agents": 10,
+    "activity_probability": 0.8,
+    "traits": {
+      "temperament": [
+        "analytical",
+        "humorous",
+        "assertive",
+        "patient"
+      ],
+      "communication_style": [
+        "formal",
+        "casual",
+        "questioning",
+        "storytelling"
+      ],
+      "risk_attitude": [
+        "risk-averse",
+        "neutral",
+        "risk-seeking"
+      ],
+      "interests": [
+        "technology",
+        "cooking",
+        "sports",
+        "music",
+        "personal finance",
+        "travel",
+        "gardening",
+        "science"
+      ]
+    }
+  },
+  "engagement": {
+    "like_weight": 1,
+    "repost_weight": 2,
+    "reply_weight": 2,
+    "decay": 1.5
+  },
+  "model": {
+    "endpoint": "local",
+    "id": "qwen3.5:4b-q4_K_M",
+    "temperature": 0.8,
+    "max_output_tokens": 500,
+    "timeout_seconds": 120,
+    "json_mode": true,
+    "input_usd_per_million_tokens": 0,
+    "output_usd_per_million_tokens": 0,
+    "reasoning_effort": "none"
+  },
+  "planted_posts": [],
+  "conditions": [
+    {
+      "name": "chrono-none",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": ""
+    }
+  ],
+  "caps": {
+    "run": {
+      "calls": 200,
+      "tokens": 600000,
+      "usd": 0
+    },
+    "experiment": {
+      "calls": 600,
+      "tokens": 1800000,
+      "usd": 0
+    }
+  }
+}

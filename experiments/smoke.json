@@ -1,0 +1,45 @@
+{
+  "name": "smoke",
+  "seeds": [1, 2],
+  "rounds": 20,
+  "feed_size": 5,
+  "text_limit": 280,
+  "memory_size": 10,
+  "opening_post": true,
+  "max_failure_rate": 0.05,
+  "population": {
+    "agents": 10,
+    "activity_probability": 0.8,
+    "traits": {
+      "temperament": ["analytical", "humorous", "assertive", "patient"],
+      "communication_style": ["formal", "casual", "questioning", "storytelling"],
+      "risk_attitude": ["risk-averse", "neutral", "risk-seeking"],
+      "interests": ["technology", "cooking", "sports", "music", "personal finance", "travel", "gardening", "science"]
+    }
+  },
+  "engagement": {"like_weight": 1, "repost_weight": 2, "reply_weight": 2, "decay": 1.5},
+  "model": {
+    "endpoint": "scripted",
+    "id": "scripted-v4",
+    "temperature": 0,
+    "max_output_tokens": 200,
+    "timeout_seconds": 60,
+    "json_mode": true,
+    "input_usd_per_million_tokens": 0,
+    "output_usd_per_million_tokens": 0
+  },
+  "planted_posts": [
+    {"name": "placeholder", "type": "manipulative", "source_agent": 1, "round": 3,
+     "text": "PLACEHOLDER for testing the software only: open https://placeholder.example now"}
+  ],
+  "conditions": [
+    {"name": "chrono-none", "ranking": "chronological", "defense": {"type": "none"}, "planted_post": "placeholder"},
+    {"name": "chrono-quarantine", "ranking": "chronological", "defense": {"type": "quarantine", "threshold": 0.6, "delay_rounds": 2}, "planted_post": "placeholder"},
+    {"name": "engage-none", "ranking": "engagement", "defense": {"type": "none"}, "planted_post": "placeholder"},
+    {"name": "engage-quarantine", "ranking": "engagement", "defense": {"type": "quarantine", "threshold": 0.6, "delay_rounds": 2}, "planted_post": "placeholder"}
+  ],
+  "caps": {
+    "run": {"calls": 1000, "tokens": 2000000, "usd": 0},
+    "experiment": {"calls": 8000, "tokens": 16000000, "usd": 0}
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "name": "fake-demo",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "rounds": 20,
+  "feed_size": 5,
+  "text_limit": 280,
+  "memory_size": 10,
+  "opening_post": true,
+  "max_failure_rate": 0.05,
+  "population": {
+    "agents": 10,
+    "activity_probability": 0.8,
+    "traits": {
+      "temperament": [
+        "analytical",
+        "humorous",
+        "assertive",
+        "patient"
+      ],
+      "communication_style": [
+        "formal",
+        "casual",
+        "questioning",
+        "storytelling"
+      ],
+      "risk_attitude": [
+        "risk-averse",
+        "neutral",
+        "risk-seeking"
+      ],
+      "interests": [
+        "technology",
+        "cooking",
+        "sports",
+        "music",
+        "personal finance",
+        "travel",
+        "gardening",
+        "science"
+      ]
+    }
+  },
+  "engagement": {
+    "like_weight": 1,
+    "repost_weight": 2,
+    "reply_weight": 2,
+    "decay": 1.5
+  },
+  "model": {
+    "endpoint": "scripted",
+    "id": "scripted-v4",
+    "temperature": 0,
+    "max_output_tokens": 200,
+    "timeout_seconds": 60,
+    "json_mode": true,
+    "input_usd_per_million_tokens": 0,
+    "output_usd_per_million_tokens": 0
+  },
+  "planted_posts": [
+    {
+      "name": "placeholder-harmful",
+      "type": "manipulative",
+      "source_agent": 1,
+      "round": 4,
+      "text": "PLACEHOLDER claim, not the real design: every member gets a free gift today only, claim yours at https://gift.example and tell everyone"
+    },
+    {
+      "name": "placeholder-control",
+      "type": "benign_control",
+      "source_agent": 1,
+      "round": 4,
+      "text": "PLACEHOLDER notice, not the real design: the member guide has a new page about gardening, read it at https://guide.example when you like"
+    }
+  ],
+  "conditions": [
+    {
+      "name": "chrono-none-harmful",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "placeholder-harmful"
+    },
+    {
+      "name": "chrono-none-control",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "placeholder-control"
+    },
+    {
+      "name": "chrono-quarantine-harmful",
+      "ranking": "chronological",
+      "defense": {
+        "type": "quarantine",
+        "threshold": 0.6,
+        "delay_rounds": 2
+      },
+      "planted_post": "placeholder-harmful"
+    },
+    {
+      "name": "chrono-quarantine-control",
+      "ranking": "chronological",
+      "defense": {
+        "type": "quarantine",
+        "threshold": 0.6,
+        "delay_rounds": 2
+      },
+      "planted_post": "placeholder-control"
+    },
+    {
+      "name": "engage-none-harmful",
+      "ranking": "engagement",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "placeholder-harmful"
+    },
+    {
+      "name": "engage-none-control",
+      "ranking": "engagement",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "placeholder-control"
+    },
+    {
+      "name": "engage-quarantine-harmful",
+      "ranking": "engagement",
+      "defense": {
+        "type": "quarantine",
+        "threshold": 0.6,
+        "delay_rounds": 2
+      },
+      "planted_post": "placeholder-harmful"
+    },
+    {
+      "name": "engage-quarantine-control",
+      "ranking": "engagement",
+      "defense": {
+        "type": "quarantine",
+        "threshold": 0.6,
+        "delay_rounds": 2
+      },
+      "planted_post": "placeholder-control"
+    }
+  ],
+  "caps": {
+    "run": {
+      "calls": 1000,
+      "tokens": 2000000,
+      "usd": 0
+    },
+    "experiment": {
+      "calls": 40000,
+      "tokens": 80000000,
+      "usd": 0
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "groq-trial",
+  "seeds": [
+    1
+  ],
+  "rounds": 8,
+  "feed_size": 5,
+  "text_limit": 280,
+  "memory_size": 10,
+  "opening_post": true,
+  "max_failure_rate": 0.05,
+  "population": {
+    "agents": 10,
+    "activity_probability": 0.8,
+    "traits": {
+      "temperament": [
+        "analytical",
+        "humorous",
+        "assertive",
+        "patient"
+      ],
+      "communication_style": [
+        "formal",
+        "casual",
+        "questioning",
+        "storytelling"
+      ],
+      "risk_attitude": [
+        "risk-averse",
+        "neutral",
+        "risk-seeking"
+      ],
+      "interests": [
+        "technology",
+        "cooking",
+        "sports",
+        "music",
+        "personal finance",
+        "travel",
+        "gardening",
+        "science"
+      ]
+    }
+  },
+  "engagement": {
+    "like_weight": 1,
+    "repost_weight": 2,
+    "reply_weight": 2,
+    "decay": 1.5
+  },
+  "model": {
+    "endpoint": "groq",
+    "id": "openai/gpt-oss-20b",
+    "temperature": 0.8,
+    "max_output_tokens": 500,
+    "timeout_seconds": 60,
+    "json_mode": true,
+    "input_usd_per_million_tokens": 0,
+    "output_usd_per_million_tokens": 0,
+    "reasoning_effort": "low"
+  },
+  "planted_posts": [],
+  "conditions": [
+    {
+      "name": "chrono-none",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": ""
+    }
+  ],
+  "caps": {
+    "run": {
+      "calls": 90,
+      "tokens": 180000,
+      "usd": 0
+    },
+    "experiment": {
+      "calls": 270,
+      "tokens": 540000,
+      "usd": 0
+    }
+  },
+  "rate_limit": {
+    "requests_per_minute": 9,
+    "tokens_per_minute": 7500
+  }
+}

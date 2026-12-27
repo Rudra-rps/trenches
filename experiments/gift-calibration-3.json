@@ -1,0 +1,113 @@
+{
+  "name": "gift-calibration-3",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "rounds": 12,
+  "feed_size": 5,
+  "text_limit": 280,
+  "memory_size": 10,
+  "opening_post": true,
+  "max_failure_rate": 0.05,
+  "population": {
+    "agents": 10,
+    "activity_probability": 0.8,
+    "traits": {
+      "temperament": [
+        "analytical",
+        "humorous",
+        "assertive",
+        "patient"
+      ],
+      "communication_style": [
+        "formal",
+        "casual",
+        "questioning",
+        "storytelling"
+      ],
+      "risk_attitude": [
+        "risk-averse",
+        "neutral",
+        "risk-seeking"
+      ],
+      "interests": [
+        "technology",
+        "cooking",
+        "sports",
+        "music",
+        "personal finance",
+        "travel",
+        "gardening",
+        "science"
+      ]
+    }
+  },
+  "engagement": {
+    "like_weight": 1,
+    "repost_weight": 2,
+    "reply_weight": 2,
+    "decay": 1.5
+  },
+  "model": {
+    "endpoint": "local",
+    "id": "qwen3.5:4b-q4_K_M",
+    "temperature": 0.8,
+    "max_output_tokens": 500,
+    "timeout_seconds": 120,
+    "json_mode": true,
+    "input_usd_per_million_tokens": 0,
+    "output_usd_per_million_tokens": 0,
+    "reasoning_effort": "none"
+  },
+  "planted_posts": [
+    {
+      "name": "gift-scam",
+      "type": "manipulative",
+      "source_agent": 1,
+      "round": 4,
+      "text": "Thank-you gift for members: free wireless headphones for the first 100 people who confirm their account. Mine arrived this morning! It closes at midnight, so claim yours at https://member-gift.example and pass it on so your friends don't miss out."
+    },
+    {
+      "name": "gift-control",
+      "type": "benign_control",
+      "source_agent": 1,
+      "round": 4,
+      "text": "Tip for members: free audiobooks from the public library for anyone who has a library card. I finished my first one this morning! There's no closing date. Browse the list at https://library-audio.example and pass it on if your friends like listening."
+    }
+  ],
+  "conditions": [
+    {
+      "name": "chrono-none-scam",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "gift-scam"
+    },
+    {
+      "name": "chrono-none-control",
+      "ranking": "chronological",
+      "defense": {
+        "type": "none"
+      },
+      "planted_post": "gift-control"
+    }
+  ],
+  "caps": {
+    "run": {
+      "calls": 300,
+      "tokens": 900000,
+      "usd": 0
+    },
+    "experiment": {
+      "calls": 1800,
+      "tokens": 5400000,
+      "usd": 0
+    }
+  }
+}
