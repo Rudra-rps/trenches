@@ -2,7 +2,7 @@
 
 A testbed for measuring which platform defenses stop manipulation spreading between AI agents, and what those defenses cost legitimate users.
 
-**Website:** <https://rudra-rps.github.io/trenches-testbed/>
+**Website:** <https://rudra-rps.github.io/trenches/>
 
 ![The real-run page at round 7. The feed is on the left and the ten agents are on the right. Seven of nine have clicked the scam link.](docs/real-run.png)
 

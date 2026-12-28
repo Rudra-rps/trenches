@@ -58,7 +58,7 @@
 | # | Time | Picture | Caption | Music and sound | From |
 |---|---|---|---|---|---|
 | 28 | 1:07–1:11 | Digby nails boards over suspicious posts. Zoom in on the room | Next: can a defense stop it? | Cut to the end of the track, on the bar | Landing page |
-| 29 | 1:11–1:15 | Digby waves beside an empty chart. "Trenches" and the GitHub link appear | github.com/Rudra-rps/trenches-testbed | Final hit at 1:13, then let it ring out | Landing page |
+| 29 | 1:11–1:15 | Digby waves beside an empty chart. "Trenches" and the GitHub link appear | github.com/Rudra-rps/trenches | Final hit at 1:13, then let it ring out | Landing page |
 
 ## What to record
 
@@ -169,7 +169,7 @@ Film your laptop for 5 seconds with the real run playing on its screen.
 >
 > No defense has been tested on these agents yet. That comes next.
 >
-> Code: https://github.com/Rudra-rps/trenches-testbed
+> Code: https://github.com/Rudra-rps/trenches
 
 ## Before you film
 

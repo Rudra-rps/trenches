@@ -10,7 +10,7 @@ from song import BAR, BEAT, BRAMBLE, CLOVER, DIGBY, DOT, FLIP, HOOK, MARLOW, NAM
 from stage import POS, actor, bubble, door, hit, last, letters, mascot, planks, pop, pulse, sheet, sky_art, slam, small_gift, spot, swap, tag, town, town_art, typed
 
 LINK = 'member-gift.example'
-REPO = 'github.com/Rudra-rps/trenches-testbed'
+REPO = 'github.com/Rudra-rps/trenches'
 POST = "Thank-you gift for members: free wireless headphones for the first 100 people who confirm their account. Mine arrived this morning! It closes at midnight, so claim yours at https://member-gift.example and pass it on so your friends don't miss out."
 
 
@@ -503,8 +503,8 @@ def end(f):
     if f >= at(54, 8): pop(s, 'THE CODE IS ON GITHUB', W / 2, 91, 2, f, at(54, 8), each=.5)
     p = prog(f, at(54, 12), 10)
     if p > 0:
-        z = back(p, 1.2); wd = 444 * z; s.rect(W / 2 - wd / 2, 124, wd, 34, 1); s.rect(W / 2 - wd / 2 + 2, 126, max(0, wd - 4), 30, 3)
-        if p >= 1: s.put(label(REPO, 2, 7, 1), W / 2 - 210, 132)
+        link = label(REPO, 2, 7, 1); z = back(p, 1.2); wd = (link.shape[1] + 24) * z; s.rect(W / 2 - wd / 2, 124, wd, 34, 1); s.rect(W / 2 - wd / 2 + 2, 126, max(0, wd - 4), 30, 3)
+        if p >= 1: s.put(link, W / 2 - link.shape[1] / 2, 132)
     if f >= at(55) - 20:
         q = ease_out(prog(f, at(55) - 20, 20)); actor(s, VIX, 404, mixv(410, 276, q), 3, f, pal=ORANGE, hop=3 * abs(np.sin(f / BEAT * np.pi)), flip=True)
         for i in range(4):  # his tune drifts up to the link

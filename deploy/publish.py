@@ -1,4 +1,4 @@
-"""Puts the website on GitHub Pages: https://rudra-rps.github.io/trenches-testbed/
+"""Puts the website on GitHub Pages: https://rudra-rps.github.io/trenches/
 
 Run from the project folder:
   python deploy/publish.py           publish the three pages
@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEED = ROOT / 'ui-ideas' / 'feed'
 PAGES = ('index.html', 'real-run.html', 'trenches-feed.html')
 BRANCH = 'refs/heads/gh-pages'
-SITE = 'https://rudra-rps.github.io/trenches-testbed/'
+SITE = 'https://rudra-rps.github.io/trenches/'
 
 
 def git(*args, data=b''):

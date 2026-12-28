@@ -40,7 +40,7 @@ LINES = [  # start (bar, step), end (bar, step), text
     ((51, 7), (52, 5), 'Does the scam stop?'),
     ((52, 5), (53, 0), 'Does the town keep talking?'),
     ((53, 0), (54, 0), 'That test is next.'),
-    ((54, 0), (56, 0), 'The code is on GitHub:\ngithub.com/Rudra-rps/trenches-testbed'),
+    ((54, 0), (56, 0), 'The code is on GitHub:\ngithub.com/Rudra-rps/trenches'),
     ((56, 0), (57, 0), "[The tune doesn't finish.]"),
     ((57, 0), (58, 0), "You want to click, don't you?"),
 ]

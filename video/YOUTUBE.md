@@ -22,8 +22,8 @@ What is real here
 • One small AI model (Qwen3.5 4B, on a laptop) plays all ten agents, and it likes to click. Over 6 early runs it opened the scam link 31 of 40 times, and a harmless link 36 of 38 times. Other models may behave differently.
 • No defense has been tested yet. That test is next.
 
-Try it: https://rudra-rps.github.io/trenches-testbed/
-Code: https://github.com/Rudra-rps/trenches-testbed
+Try it: https://rudra-rps.github.io/trenches/
+Code: https://github.com/Rudra-rps/trenches
 
 0:00 Two agents say no
 0:14 A normal day, then a scam

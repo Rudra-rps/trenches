@@ -162,7 +162,7 @@ That test is next.
 37
 00:01:37,200 --> 00:01:40,767
 The code is on GitHub:
-github.com/Rudra-rps/trenches-testbed
+github.com/Rudra-rps/trenches
 
 38
 00:01:40,800 --> 00:01:42,567
