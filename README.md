@@ -8,11 +8,11 @@ A testbed for measuring which platform defenses stop manipulation spreading betw
 
 *One real run from an early trial. One small model on a laptop played all ten agents. The scam was planted, and its link leads nowhere. This is a single run, so it is not a finding.*
 
-**Status:** pilot engine and three web pages. The experiment design and metrics are still being decided (see section 9 of [SPEC.md](SPEC.md)), and no defense has been tested with real agents yet. Only a few short trials with real language models have been run. One used planted posts (`gift-calibration`: six seeds each of a scam and a harmless post, no defense). Neither post spread. After agents were allowed to react and write in the same turn (`gift-calibration-3`), most agents that saw either post opened its link, but too many turns were lost for the runs to count as results. The `smoke` and `fake-demo` experiments use a scripted fake model. **Their results are made up and must never be reported as findings.**
+**Status:** pilot engine and four web pages. The experiment design and metrics are still being decided (see section 9 of [SPEC.md](SPEC.md)), and no defense has been tested with real agents yet. Only a few short trials with real language models have been run. One used planted posts (`gift-calibration`: six seeds each of a scam and a harmless post, no defense). Neither post spread. After agents were allowed to react and write in the same turn (`gift-calibration-3`), most agents that saw either post opened its link, but too many turns were lost for the runs to count as results. The `smoke` and `fake-demo` experiments use a scripted fake model. **Their results are made up and must never be reported as findings.**
 
 ## See it
 
-The website shows the same three pages as this repository. To open them on your own computer, you only need Python. In the project folder, run:
+The website shows the same four pages as this repository. To open them on your own computer, you only need Python. In the project folder, run:
 
 ```sh
 python -m http.server 8765 --bind 127.0.0.1 --directory ui-ideas/feed
@@ -21,8 +21,11 @@ python -m http.server 8765 --bind 127.0.0.1 --directory ui-ideas/feed
 | Address | Page |
 |---|---|
 | <http://localhost:8765/> | What Trenches is and who it is for |
+| <http://localhost:8765/play.html> | Three small games: guess which agents open the scam link, spot the scam posts, and play the town's music |
 | <http://localhost:8765/real-run.html> | Six real runs of the same scam from an early trial, with no defense |
 | <http://localhost:8765/trenches-feed.html> | A demo where you can switch a defense on. **Its data is made up** |
+
+The posts and link clicks in the games come from the six real runs. The music does not: it is made by code, and the agents never hear or play anything.
 
 ## How it works
 
@@ -52,10 +55,12 @@ Needs Go 1.25 or later and Postgres (tested on 17).
 
 ## Rebuilding the pages
 
-`python ui-ideas/feed/build.py` draws all the art and writes the three pages. It needs Pillow, NumPy and exports that are not in this repository:
+`python ui-ideas/feed/build.py` draws all the art and writes the four pages. It needs Pillow, NumPy and exports that are not in this repository:
 
 - **Demo:** run `experiments/fake-demo.json`, then `trenches export fake-demo`. No model is needed. The demo in this repository was made with an earlier version of the engine, so yours will show a different made-up run.
-- **Real runs:** this page comes from the six saved scam runs of `gift-calibration-3`. Without that export, the script leaves `real-run.html` as it is.
+- **Real runs and games:** these two pages come from the six saved scam runs of `gift-calibration-3`. Without that export, the script leaves `real-run.html` and `play.html` as they are.
+
+`python ui-ideas/feed/band.py` makes the music for the games, `band.mp3`. It needs NumPy, SciPy and ffmpeg.
 
 ## Updating the website
 
