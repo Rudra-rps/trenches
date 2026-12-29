@@ -64,7 +64,7 @@ Needs Go 1.25 or later and Postgres (tested on 17).
 
 ## Updating the website
 
-`python deploy/publish.py` copies the three built pages to the branch `gh-pages`, which GitHub Pages serves. It touches no other branch and none of your files. Add `--check` to only see whether the website is up to date.
+`python deploy/publish.py` copies the four built pages and the music to the branch `gh-pages`, which GitHub Pages serves. It touches no other branch and none of your files. Add `--check` to only see whether the website is up to date.
 
 ## Using a real model
 
