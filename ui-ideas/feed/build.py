@@ -109,7 +109,8 @@ def games(T,cond,seeds,runs,link):
     sheet=Image.new('RGBA',(320,64))
     for k,a in enumerate((*(stage.mascot(n) for n in('rest','wave','hitA','hitB')),shock)):sheet.paste(s.rgba(a,s.CALM),(64*k,0))
     save('digby-guard.png',sheet)
-    planted=[next(p for p in run['posts'] if p['o']) for run in runs]
+    land=(D/'landing.html').read_text(encoding='utf8');n=[len(r['order']) for r in out];assert f'between {min(n)} and {max(n)} of the 9 opened it' in land,'the landing page has old numbers'
+    planted=[next(p for p in run['posts'] if p['o']) for run in runs];assert planted[0]['t'] in land,'the landing page shows another scam text'
     assert len({p['t'] for p in planted})==1,'the guess game shows one scam text for every run'
     J2=dict(RUNS=out,DECK=deck,SCAM=dict(t=planted[0]['t'],h=seats(rid(cond,seeds[0]))[0]['handle'],r=planted[0]['r']),BAND=dict(start=band.STARTS,loop=band.LOOP,moves=band.moves(),pan=[band.PAN.get(w,0) for w in range(10)]),ICON={k:path(v) for k,v in {**s.ICONS,**s.GAME_ICONS}.items()},ROOMS=s.ROOMS,NAMES=s.NAMES,PLAYS=[p.capitalize() for p in band.song.PLAYS],LINK=link)
     page('games.html','play.html',':root{'+''.join(f"--{k}:url({inline[k+'.png']});" for k in('agents','town-calm','town-scam','planks','band','digby-guard'))+'}',''.join(f'const {k}={J(v)};' for k,v in J2.items()))
